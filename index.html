@@ -1,0 +1,1927 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>하니의 상세페이지</title>
+  <style>
+    :root {
+      --ground: #F6F7F9; --card: #FFFFFF; --fill: #F3F4F6;
+      --text: #111214; --quiet: #6B7078; --faint: #9AA0A8;
+      --key: #111214; --on-key: #FFFFFF; --accent: #2563EB;
+      --theme: #2563EB; --theme-dark: #1D4ED8; --theme-soft: #F3F8FD; --theme-border: #D6E7F7;
+      --green: #16A34A; --red: #DC2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--ground); color: var(--text);
+      font-family: "Pretendard", "Malgun Gothic", system-ui, -apple-system, sans-serif;
+      word-break: keep-all; overflow-wrap: break-word; padding: 20px 20px 48px;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    h1 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+    .subtitle { font-size: 13px; color: var(--quiet); margin-top: 4px; }
+    .editor-grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
+    @media (min-width: 940px) { .editor-grid { grid-template-columns: 1fr 440px; align-items: start; } }
+    .card { background: var(--card); border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .section-title { font-size: 16px; font-weight: 700; margin: 0; display: flex; align-items: center; justify-content: space-between; cursor: pointer; user-select: none; }
+    .section-title .fold-arrow { font-size: 12px; color: #64748b; transition: transform 150ms ease; padding: 3px 8px; border-radius: 6px; background: #f1f5f9; }
+    .card.collapsed .section-title .fold-arrow { transform: rotate(-90deg); }
+    .card.collapsed > :not(.section-title) { display: none !important; }
+    .slot-card .slot-head { display: flex; align-items: center; justify-content: space-between; cursor: pointer; user-select: none; }
+    .slot-card .fold-arrow { font-size: 11px; color: #64748b; transition: transform 150ms ease; padding: 2px 7px; border-radius: 6px; background: #fff; border: 1px solid #e2e8f0; }
+    .slot-card.collapsed .fold-arrow { transform: rotate(-90deg); }
+    .slot-card.collapsed > :not(.slot-head) { display: none !important; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 13px; font-weight: 600; color: var(--quiet); }
+    input[type="text"], input[type="password"], textarea, select {
+      appearance: none; width: 100%; border: none; background: var(--fill); color: var(--text);
+      font-family: inherit; font-size: 15px; padding: 11px 14px; border-radius: 12px; min-height: 44px; outline: none;
+    }
+    textarea { min-height: 72px; resize: vertical; line-height: 1.45; }
+    input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 2px var(--key); }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: var(--fill); padding: 12px 14px; border-radius: 14px; cursor: pointer;
+    }
+    .toggle-text { display: flex; flex-direction: column; gap: 2px; }
+    .toggle-text strong { font-size: 15px; font-weight: 600; }
+    .toggle-text span { font-size: 12px; color: var(--quiet); }
+    .switch {
+      appearance: none; width: 48px; height: 28px; border-radius: 999px;
+      background: var(--faint); position: relative; flex-shrink: 0; cursor: pointer;
+    }
+    .switch::after {
+      content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px;
+      border-radius: 50%; background: #FFFFFF; transition: transform 150ms ease-out;
+    }
+    .switch:checked { background: var(--key); }
+    .switch:checked::after { transform: translateX(20px); }
+    .upload-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .up-slot {
+      aspect-ratio: 1 / 1; background: var(--fill); border-radius: 12px; overflow: hidden;
+      display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--quiet);
+      cursor: pointer; position: relative; text-align: center; padding: 6px;
+    }
+    .up-slot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .up-del { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%; border: none; background: rgba(17,18,20,0.78); color: #fff; font-size: 13px; font-weight: 700; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 3; padding: 0; }
+    .up-del:hover { background: #dc2626; }
+    .up-slot input { display: none; }
+    .slot-card { background: var(--fill); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .slot-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .slot-head strong { font-size: 14px; color: var(--accent); }
+    .img-pick-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .img-thumb { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; background: var(--card); flex-shrink: 0; }
+    .file-label, .btn-small {
+      display: inline-flex; align-items: center; justify-content: center; padding: 0 12px; min-height: 38px;
+      border-radius: 10px; background: var(--card); color: var(--text); font-family: inherit; font-size: 12px;
+      font-weight: 600; border: none; cursor: pointer;
+    }
+    .file-label input { display: none; }
+    .btn-primary {
+      appearance: none; border: none; width: 100%; min-height: 50px; border-radius: 14px;
+      background: var(--key); color: var(--on-key); font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+    }
+    .btn-accent {
+      appearance: none; border: none; width: 100%; min-height: 52px; border-radius: 14px;
+      background: var(--accent); color: #FFFFFF; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer;
+    }
+    .btn-primary:disabled, .btn-accent:disabled { opacity: 0.5; cursor: not-allowed; }
+    .hint { font-size: 12px; color: var(--quiet); line-height: 1.45; }
+    .status-box {
+      font-size: 13px; font-weight: 600; padding: 10px 14px; border-radius: 12px;
+      background: var(--fill); color: var(--text); display: none; line-height: 1.45;
+    }
+    .status-box.show { display: block; }
+    .status-box.err { color: var(--red); }
+    .status-box.ok { color: var(--green); }
+    .hidden { display: none !important; }
+
+    .preview-sticky { position: sticky; top: 16px; }
+    .preview-shell {
+      background: #FFFFFF; color: #111214; border-radius: 16px; overflow: hidden;
+      width: 100%; max-height: 86vh; overflow-y: auto;
+    }
+    .pv-hero { padding: 32px 20px 28px; text-align: center; background: #FFFFFF; }
+    .pv-badge {
+      display: inline-block; background: linear-gradient(90deg, var(--theme-dark), var(--theme)); color: #FFFFFF;
+      font-size: 12px; font-weight: 700; padding: 7px 16px; border-radius: 999px; margin-bottom: 14px;
+    }
+    .pv-title { font-size: 30px; font-weight: 800; letter-spacing: -0.03em; margin: 0 0 36px; }
+    .pv-img { width: 100%; display: block; object-fit: cover; background: #F1F5F9; min-height: 360px; }
+    .pv-check-sec { padding: 36px 18px; text-align: center; background: var(--theme-soft); }
+    .pv-eyebrow { font-size: 12px; font-weight: 800; letter-spacing: 0.12em; color: var(--theme); margin-bottom: 10px; }
+    .pv-check-q { font-size: 20px; font-weight: 800; margin: 0 0 12px; line-height: 1.35; white-space: pre-line; }
+    .pv-check-pill {
+      display: inline-block; background: linear-gradient(90deg, var(--theme), var(--theme-dark)); color: #FFFFFF;
+      font-size: 13px; font-weight: 700; padding: 7px 16px; border-radius: 999px; margin-bottom: 20px;
+    }
+    .pv-check-list { display: flex; flex-direction: column; gap: 8px; text-align: left; }
+    .pv-check-item {
+      background: #FFFFFF; border: 1px solid var(--theme-border); padding: 12px 14px; border-radius: 12px;
+      font-size: 13px; font-weight: 600; color: #1E293B; display: flex; align-items: center; gap: 10px;
+    }
+    .pv-check-dot {
+      width: 20px; height: 20px; border-radius: 50%; background: var(--theme); color: #FFFFFF;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0;
+    }
+    .pv-ba-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+    .pv-ba-card { background: #FFFFFF; border: 1px solid var(--theme-border); border-radius: 14px; padding: 10px; text-align: center; }
+    .pv-ba-badge { display: inline-block; font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 999px; margin-bottom: 8px; }
+    .pv-ba-badge.before { background: #64748B; color: #FFFFFF; }
+    .pv-ba-badge.after { background: var(--theme); color: #FFFFFF; }
+    .pv-ba-card .pv-img { min-height: 0; aspect-ratio: 1 / 1; border-radius: 10px; }
+    .pv-ba-cap { font-size: 12px; font-weight: 700; color: #1E293B; margin-top: 8px; }
+    .pv-point { padding: 38px 0 0; text-align: center; background: #FFFFFF; }
+    .pv-point-num { font-size: 12px; font-weight: 800; letter-spacing: 0.08em; color: var(--theme); margin-bottom: 6px; }
+    .pv-point-title { font-size: 24px; font-weight: 800; margin: 0 18px 10px; letter-spacing: -0.02em; }
+    .pv-point-desc { font-size: 13px; line-height: 1.55; color: #4B5563; margin: 0 22px 22px; white-space: pre-line; }
+    .pv-detail { padding: 36px 14px 0; text-align: center; }
+    .pv-sec-head { font-size: 15px; font-weight: 800; letter-spacing: 0.12em; color: var(--theme); margin: 0 0 36px; }
+    .color-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .swatch {
+      width: 34px; height: 34px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; padding: 0;
+    }
+    .swatch.active { border-color: var(--key); transform: scale(1.08); }
+    input[type="color"] {
+      width: 40px; height: 34px; border: none; border-radius: 8px; padding: 0; background: none; cursor: pointer;
+    }
+    .pv-detail .pv-img { border-radius: 14px; }
+    .pv-detail .pv-img.big680 { min-height: 0; aspect-ratio: 812 / 680; }
+    .pv-detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .pv-detail-grid .pv-img { min-height: 0; aspect-ratio: 1 / 1; border-radius: 14px; }
+    .pv-size { padding: 38px 16px 0; text-align: center; background: #FFFFFF; }
+    .pv-size .pv-img { width: 55%; min-height: 150px; margin: 0 auto; border-radius: 10px; }
+    .pv-size-note { font-size: 11px; color: #6B7280; margin: 10px 0 0; }
+    .pv-info { padding: 38px 16px 28px; }
+    .pv-info-title { font-size: 14px; font-weight: 800; margin: 0 0 10px; }
+    .pv-info-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .pv-info-table td { padding: 9px 10px; border: 1px solid #E0E4E9; }
+    .pv-info-table td:first-child { width: 30%; background: #F1F3F6; font-weight: 700; color: #374151; }
+  </style>
+</head>
+<body>
+  <div id="app-lock" style="position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.92);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:20px;">
+    <div style="width:100%;max-width:340px;background:#fff;border-radius:18px;padding:26px 22px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25);">
+      <div style="font-size:18px;font-weight:800;margin-bottom:6px;color:#111214;">🔒 하니의 상세페이지</div>
+      <div style="font-size:13px;color:#64748B;margin-bottom:16px;">접속 비밀번호를 입력해 주세요.</div>
+      <input id="lock-pw" type="password" inputmode="numeric" placeholder="비밀번호 입력" style="width:100%;padding:12px;border:1px solid #CBD5E1;border-radius:10px;font-size:15px;text-align:center;margin-bottom:10px;">
+      <button id="lock-btn" type="button" style="width:100%;padding:12px;border:none;border-radius:10px;background:#2563EB;color:#fff;font-size:14px;font-weight:700;cursor:pointer;">열기</button>
+      <div id="lock-err" style="font-size:12px;color:#DC2626;margin-top:8px;min-height:16px;"></div>
+    </div>
+  </div>
+  <script>
+    (function(){
+      const lock = document.getElementById("app-lock");
+      const pw = document.getElementById("lock-pw");
+      const err = document.getElementById("lock-err");
+      if (sessionStorage.getItem("cp_ai_unlocked") === "1") { lock.style.display = "none"; return; }
+      const tryUnlock = () => {
+        if (pw.value.trim() === ["0","1","3","1"].join("")) {
+          sessionStorage.setItem("cp_ai_unlocked", "1");
+          lock.style.display = "none";
+        } else {
+          err.textContent = "비밀번호가 맞지 않습니다.";
+          pw.value = ""; pw.focus();
+        }
+      };
+      document.getElementById("lock-btn").addEventListener("click", tryUnlock);
+      pw.addEventListener("keydown", e => { if (e.key === "Enter") tryUnlock(); });
+      setTimeout(() => pw.focus(), 50);
+    })();
+  </script>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>하니의 상세페이지</h1>
+        <div class="subtitle">상품명·재질·사진 1~4장만 넣으면 AI가 카피·연출컷 9장 자동 생성 → 수정 후 860px PNG 저장</div>
+      </div>
+    </header>
+
+    <div class="editor-grid">
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <!-- API SETTINGS -->
+        <div class="card">
+          <h2 class="section-title">0. AI API 연결 (브라우저에만 저장)</h2>
+          <div class="field" style="margin-bottom:10px;">
+            <label for="ai-provider">AI 엔진 선택</label>
+            <select id="ai-provider">
+              <option value="openai">OpenAI (GPT + gpt-image-2.6)</option>
+              <option value="gemini">Google Gemini</option>
+            </select>
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label for="api-key" id="api-key-label">OpenAI API 키 (sk-...)</label>
+              <input id="api-key" type="password" placeholder="sk-... 키 붙여넣기">
+            </div>
+            <div class="field" id="openai-model-wrap">
+              <label for="openai-quality">OpenAI 이미지 화질</label>
+              <select id="openai-quality">
+                <option value="medium">보통 (medium · 빠르고 저렴)</option>
+                <option value="high">고화질 (high)</option>
+                <option value="low">저화질 테스트 (low)</option>
+              </select>
+            </div>
+            <div class="field" id="gemini-model-wrap" style="display:none;">
+              <label for="img-model">이미지 생성 모델</label>
+              <select id="img-model">
+                <option value="gemini-2.5-flash-image">gemini-2.5-flash-image (기본)</option>
+                <option value="gemini-3.1-flash-image">gemini-3.1-flash-image</option>
+                <option value="gemini-nano-banana-3">gemini-nano-banana-3</option>
+              </select>
+            </div>
+          </div>
+          <div class="hint" id="api-hint">OpenAI(platform.openai.com/api-keys) 또는 Google AI Studio 키를 넣으시면 브라우저에서 해당 서버로만 직접 호출됩니다.</div>
+        </div>
+
+        <!-- INPUTS & AUTO GENERATE -->
+        <div class="card">
+          <h2 class="section-title">1. 상품 정보 · 사진 1~4장 올리기</h2>
+          <div class="row2">
+            <div class="field"><label for="in-name">상품명 *</label><input id="in-name" type="text" placeholder="예: 무선 전동 드라이버"></div>
+            <div class="field"><label for="in-mat">재질 *</label><input id="in-mat" type="text" placeholder="예: ABS, 스테인리스스틸 외"></div>
+          </div>
+
+          <div class="field">
+            <label for="ed-mid-mode">인트로 다음 섹션 선택</label>
+            <select id="ed-mid-mode">
+              <option value="checkpoint">선택형 체크포인트 (이런 분들께 추천드립니다)</option>
+              <option value="ba">BEFORE / AFTER 비교 2컷 (사용 전 ↔ 사용 후)</option>
+              <option value="none">없음 (바로 POINT. 01)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;flex-wrap:wrap;">
+              <label style="margin:0;">제품 사진 (1~10장 · 1번 전체 본품 권장)</label>
+              <label class="file-label" style="margin:0;padding:4px 10px;font-size:11px;cursor:pointer;">+ 여러 장 한꺼번에 넣기<input id="multi-src-upload" type="file" accept="image/*" multiple style="display:none;"></label>
+            </div>
+            <div class="upload-grid">
+              <label class="up-slot" id="up-box-0"><span>+ 사진 1<br>(필수)</span><input type="file" accept="image/*" data-src="0"></label>
+              <label class="up-slot" id="up-box-1"><span>+ 사진 2</span><input type="file" accept="image/*" data-src="1"></label>
+              <label class="up-slot" id="up-box-2"><span>+ 사진 3</span><input type="file" accept="image/*" data-src="2"></label>
+              <label class="up-slot" id="up-box-3"><span>+ 사진 4</span><input type="file" accept="image/*" data-src="3"></label>
+              <label class="up-slot" id="up-box-4"><span>+ 사진 5</span><input type="file" accept="image/*" data-src="4"></label>
+              <label class="up-slot" id="up-box-5"><span>+ 사진 6</span><input type="file" accept="image/*" data-src="5"></label>
+              <label class="up-slot" id="up-box-6"><span>+ 사진 7</span><input type="file" accept="image/*" data-src="6"></label>
+              <label class="up-slot" id="up-box-7"><span>+ 사진 8</span><input type="file" accept="image/*" data-src="7"></label>
+              <label class="up-slot" id="up-box-8"><span>+ 사진 9</span><input type="file" accept="image/*" data-src="8"></label>
+              <label class="up-slot" id="up-box-9"><span>+ 사진 10</span><input type="file" accept="image/*" data-src="9"></label>
+            </div>
+          </div>
+
+          <div class="img-pick-row">
+            <img id="thumb-size" class="img-thumb" alt="">
+            <label class="file-label">SIZE 사진 첨부 (선택 · 무지 화이트/검정 선)<input type="file" accept="image/*" data-slot="size"></label>
+            <button id="size-clear-btn" type="button" style="display:none;padding:4px 9px;font-size:12px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;cursor:pointer;">× 삭제</button>
+          </div>
+
+          <div class="field">
+            <label for="in-global-spec">제품 색상·규격·수량 공통 요청 (선택 · 전체 이미지에 최우선 적용)</label>
+            <input id="in-global-spec" type="text" placeholder="예: 모든 색상은 블루로 통일 (이 칸은 필요할때만 입력)">
+          </div>
+
+          <div class="field" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;">
+            <label for="in-competitor-text" style="color:#1e293b;">타 판매자 상세페이지 참고 (선택 · 겹치지 않게 재작성)</label>
+            <textarea id="in-competitor-text" rows="3" placeholder="참고할 다른 판매자 상세페이지의 특징·문구를 복사해 붙여넣어 주세요. (쿠팡 등 쇼핑몰 링크 주소는 보안상 자동 긁기가 막혀 있어, 글자 복사 또는 아래 캡처 이미지 올리기를 이용해 주세요)"></textarea>
+            <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap;">
+              <label class="file-label" style="margin:0;cursor:pointer;">+ 경쟁사 상세 캡처 첨부 (최대 6장)<input id="in-competitor-imgs" type="file" accept="image/*" multiple style="display:none;"></label>
+              <span id="comp-img-status" style="font-size:12px;color:#64748b;">첨부된 캡처 0장</span>
+              <button id="comp-img-clear" type="button" style="display:none;padding:3px 8px;font-size:11px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;cursor:pointer;">캡처 비우기</button>
+            </div>
+          </div>
+
+          <button id="ai-generate-btn" class="btn-accent" type="button">AI로 상세페이지 전체 자동 생성하기</button>
+          <button id="ai-copy-only-btn" class="btn-small" type="button" style="width:100%;margin-top:8px;padding:12px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;font-weight:700;border-radius:12px;cursor:pointer;">📝 문구(카피)만 전체 자동 생성하기</button>
+          <div id="ai-status" class="status-box"></div>
+        </div>
+
+        <!-- EDITABLE SECTIONS -->
+        <div class="card">
+          <h2 class="section-title">2. 포인트 컬러 · 생성 결과 수정</h2>
+          <div class="field">
+            <label>도형 · 강조 글씨 포인트 색상</label>
+            <div class="color-row" id="color-swatches">
+              <button type="button" class="swatch active" data-color="#2563EB" style="background:#2563EB" title="로열 블루"></button>
+              <button type="button" class="swatch" data-color="#1E3A8A" style="background:#1E3A8A" title="딥 네이비"></button>
+              <button type="button" class="swatch" data-color="#059669" style="background:#059669" title="내추럴 그린"></button>
+              <button type="button" class="swatch" data-color="#DB2777" style="background:#DB2777" title="뷰티 핑크"></button>
+              <button type="button" class="swatch" data-color="#EA580C" style="background:#EA580C" title="임팩트 오렌지"></button>
+              <button type="button" class="swatch" data-color="#18181B" style="background:#18181B" title="모던 블랙"></button>
+              <input type="color" id="theme-picker" value="#2563EB" title="직접 색상 선택">
+            </div>
+          </div>
+          <div class="field"><label for="ed-badge">인트로 작은 문구</label><input id="ed-badge" type="text"></div>
+          <div class="field"><label for="ed-title">상품명</label><input id="ed-title" type="text"></div>
+          <div class="img-pick-row">
+            <img id="thumb-hero" class="img-thumb" alt="">
+            <select class="mood-sel" data-mood-slot="hero" style="width:auto;min-height:38px;padding:6px 10px;font-size:12px;"></select>
+            <select class="qty-sel" data-qty-slot="hero" style="width:auto;min-height:38px;padding:6px 8px;font-size:12px;"></select>
+            <label class="file-label">참고사진 올리기(선택)<input type="file" accept="image/*" data-slot-ref="hero"></label>
+            <button class="btn-small regen-btn" type="button" data-regen="hero" style="background:var(--key);color:#fff;">선택 무드·사진으로 AI 뽑기</button>
+            <label class="file-label">완성사진 직접 넣기(무료)<input type="file" accept="image/*" data-slot="hero"></label>
+          </div>
+          <div class="hint" id="ref-hint-hero" style="margin-bottom:8px;">참고사진: 상단 공용 사진 사용 중</div>
+          <div class="field"><input type="text" class="custom-mood-in" data-custom-slot="hero" placeholder="직접 연출 요청 (비워두면 선택 무드/자동 적용, 예: 대리석 위 따뜻한 햇살)"></div>
+          <div id="ed-check-fields" class="field">
+            <label for="ed-check-q">체크포인트 질문 문구</label>
+            <textarea id="ed-check-q"></textarea>
+            <label for="ed-check-items">추천 대상 5개 (줄바꿈 구분)</label>
+            <textarea id="ed-check-items" style="min-height:110px;"></textarea>
+          </div>
+          <div id="ed-ba-fields" class="field hidden">
+            <label for="ed-ba-title">비교 섹션 제목 (2줄)</label>
+            <textarea id="ed-ba-title"></textarea>
+            <div class="img-pick-row"><img id="thumb-before" class="img-thumb" alt=""><button class="btn-small regen-btn" type="button" data-regen="before">BEFORE AI 다시 뽑기</button><label class="file-label">직접 넣기<input type="file" accept="image/*" data-slot="before"></label></div>
+            <div class="field"><input id="ed-before-cap" type="text" placeholder="BEFORE 문구 (기본: 사용 전)"></div>
+            <div class="img-pick-row"><img id="thumb-after" class="img-thumb" alt=""><button class="btn-small regen-btn" type="button" data-regen="after">AFTER AI 다시 뽑기</button><label class="file-label">직접 넣기<input type="file" accept="image/*" data-slot="after"></label></div>
+            <div class="field"><input id="ed-after-cap" type="text" placeholder="AFTER 문구 (기본: 사용 후)"></div>
+          </div>
+        </div>
+
+        <div class="card" id="points-editor">
+          <h2 class="section-title">POINT. 01 ~ 05 (소구점 대제목)</h2>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">DETAIL · SIZE</h2>
+          <div class="field">
+            <label for="detail-layout">DETAIL 구성 선택</label>
+            <select id="detail-layout">
+              <option value="1+2">기본: 큰 박스 1개 + 작은 박스 2개 (3컷)</option>
+              <option value="big3">큰 박스 3개 세로 (3컷)</option>
+              <option value="big2">큰 박스 2개 세로 (2컷)</option>
+              <option value="big1">큰 박스 1개 (1컷)</option>
+              <option value="small4">작은 박스 4개 2×2 격자 (4컷)</option>
+            </select>
+          </div>
+          <div class="img-pick-row" data-drow="1"><img id="thumb-d1" class="img-thumb" alt=""><button class="btn-small regen-btn" type="button" data-regen="d1">디테일 1 AI 다시 뽑기</button><label class="file-label">직접 넣기<input type="file" accept="image/*" data-slot="d1"></label></div>
+          <div class="img-pick-row" data-drow="2"><img id="thumb-d2" class="img-thumb" alt=""><button class="btn-small regen-btn" type="button" data-regen="d2">디테일 2 AI 다시 뽑기</button><label class="file-label">직접 넣기<input type="file" accept="image/*" data-slot="d2"></label></div>
+          <div class="img-pick-row" data-drow="3"><img id="thumb-d3" class="img-thumb" alt=""><button class="btn-small regen-btn" type="button" data-regen="d3">디테일 3 AI 다시 뽑기</button><label class="file-label">직접 넣기<input type="file" accept="image/*" data-slot="d3"></label></div>
+          <div class="img-pick-row" data-drow="4" style="display:none;"><img id="thumb-d4" class="img-thumb" alt=""><button class="btn-small regen-btn" type="button" data-regen="d4">디테일 4 AI 다시 뽑기</button><label class="file-label">직접 넣기<input type="file" accept="image/*" data-slot="d4"></label></div>
+          <hr style="border:none;border-top:1px solid var(--line);margin:14px 0;">
+          <div class="row2">
+            <div class="field">
+              <label for="size-unit">SIZE 단위</label>
+              <select id="size-unit">
+                <option value="cm">cm (센티미터)</option>
+                <option value="mm">mm (밀리미터)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="size-dims">치수 직접 지정 (선택)</label>
+              <input id="size-dims" type="text" placeholder="비우면 사진에서 읽음 (예: 12 x 4.5)">
+            </div>
+          </div>
+          <div class="img-pick-row">
+            <img id="thumb-size2" class="img-thumb" alt="">
+            <label class="file-label">SIZE 참고사진(선택)<input type="file" accept="image/*" data-slot-ref="size"></label>
+            <button class="btn-small regen-btn" type="button" data-regen="size" style="background:var(--key);color:#fff;">무지 화이트 SIZE AI 생성</button>
+            <label class="file-label">완성사진 직접 넣기(무료)<input type="file" accept="image/*" data-slot="size"></label>
+          </div>
+          <div class="field"><label for="ed-size-note">사이즈 안내 문구</label><input id="ed-size-note" type="text"></div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">상품정보 제공고시</h2>
+          <div class="field"><label for="ed-info-name">상품명</label><input id="ed-info-name" type="text"></div>
+          <div class="field"><label for="ed-info-comp">구성</label><input id="ed-info-comp" type="text"></div>
+          <div class="field"><label for="ed-info-size">사이즈</label><input id="ed-info-size" type="text"></div>
+          <div class="field"><label for="ed-info-mat">재질</label><input id="ed-info-mat" type="text"></div>
+          <div class="field"><label for="ed-info-orig">제조국</label><input id="ed-info-orig" type="text"></div>
+        </div>
+
+        <div class="card">
+          <button id="export-png-btn" class="btn-primary" type="button">쿠팡 통이미지(PNG) 저장하기</button>
+          <button id="export-split-btn" class="btn-small" type="button" style="width:100%;margin-top:8px;padding:12px;background:var(--key);color:#fff;">섹션별 분할 이미지(PNG 여러 장) 저장하기</button>
+          <button id="export-folder-btn" class="btn-small" type="button" style="width:100%;margin-top:8px;padding:12px;background:#16a34a;color:#fff;font-weight:700;">📁 저장 폴더 골라서 한 번에 저장 (통이미지+분할 전부)</button>
+          <div id="export-status" class="status-box"></div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">쿠팡 대표 썸네일 (1000×1000) 만들기</h2>
+          <div class="row2">
+            <div class="field"><label for="thumb-main-txt">메인 문구</label><input id="thumb-main-txt" type="text" placeholder="예: 낚시줄 감개"></div>
+            <div class="field"><label for="thumb-sub-txt">하단 포인트 문구 (선택)</label><input id="thumb-sub-txt" type="text" placeholder="예: 흡착형"></div>
+          </div>
+          <div class="field"><label for="thumb-extra-prompt">연출 · 주의사항 요청</label><textarea id="thumb-extra-prompt" placeholder="예: 참고 스타일처럼 깔끔한 고클릭 썸네일 느낌으로 하되 배경·글씨 디자인은 완전히 다르게, 하단 소품이 제품 가리지 않게"></textarea></div>
+          <div class="img-pick-row">
+            <img id="thumb-style-preview" class="img-thumb" alt="">
+            <label class="file-label">참고 스타일 사진 올리기(선택)<input type="file" accept="image/*" id="thumb-style-input"></label>
+            <button id="thumb-gen-btn" class="btn-accent" type="button" style="width:auto;padding:10px 14px;font-size:12px;">1000×1000 대표 썸네일 AI 생성</button>
+          </div>
+          <div id="thumb-status" class="status-box"></div>
+          <div style="margin-top:12px;text-align:center;">
+            <img id="thumb-main-result" style="width:220px;height:220px;object-fit:cover;border-radius:12px;border:1px solid var(--line);background:#F1F5F9;display:none;margin:0 auto 10px;" alt="">
+            <button id="export-main-btn" class="btn-small" type="button" style="width:100%;padding:12px;background:var(--key);color:#fff;display:none;">대표 썸네일 (1000×1000 PNG) 저장하기</button>
+            <button id="export-main-folder-btn" class="btn-small" type="button" style="width:100%;margin-top:8px;padding:12px;background:#16a34a;color:#fff;font-weight:700;">📁 폴더 골라서 대표 썸네일 저장하기</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- LIVE PREVIEW -->
+      <div class="preview-sticky">
+        <div class="preview-shell">
+          <div class="pv-hero">
+            <div class="pv-badge" id="pv-badge"></div>
+            <h2 class="pv-title" id="pv-title"></h2>
+            <img class="pv-img" id="pv-hero-img" alt="">
+          </div>
+          <div class="pv-check-sec" id="pv-check-sec">
+            <div class="pv-eyebrow" id="pv-mid-eyebrow">CHECK POINT</div>
+            <p class="pv-check-q" id="pv-check-q"></p>
+            <div id="pv-check-body">
+              <div class="pv-check-pill">이런 분들께 추천드립니다.</div>
+              <div class="pv-check-list" id="pv-check-list"></div>
+            </div>
+            <div id="pv-ba-body" class="pv-ba-grid hidden">
+              <div class="pv-ba-card"><div class="pv-ba-badge before">BEFORE</div><img class="pv-img" id="pv-before-img" alt=""><div class="pv-ba-cap" id="pv-before-cap"></div></div>
+              <div class="pv-ba-card"><div class="pv-ba-badge after">AFTER</div><img class="pv-img" id="pv-after-img" alt=""><div class="pv-ba-cap" id="pv-after-cap"></div></div>
+            </div>
+          </div>
+          <div id="pv-points"></div>
+          <div class="pv-detail">
+            <div class="pv-sec-head">DETAIL</div>
+            <div id="pv-detail-body"></div>
+          </div>
+          <div class="pv-size">
+            <div class="pv-sec-head">SIZE</div>
+            <img class="pv-img" id="pv-size-img" style="max-width:340px;margin:0 auto;background:#fff;" alt="">
+            <p class="pv-size-note" id="pv-size-note"></p>
+          </div>
+          <div class="pv-info">
+            <div class="pv-info-title">상품정보 제공고시</div>
+            <table class="pv-info-table" id="pv-info-table"></table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const KEY_STORE = "cp_ai_web_";
+    const srcImages = new Array(10).fill(null); // { mimeType, base64, dataUrl }
+    let competitorImages = []; // up to 3 screenshots for copy inspiration only
+    const slotImages = {}; // Image objects for hero, p1..p5, d1..d3, size
+    const detailLayoutEl = document.getElementById("detail-layout");
+    detailLayoutEl.value = localStorage.getItem(KEY_STORE + "detailLayout") || "1+2";
+    function getDetailSlots() {
+      const l = detailLayoutEl.value;
+      if (l === "big1") return ["d1"];
+      if (l === "big2") return ["d1", "d2"];
+      if (l === "small4") return ["d1", "d2", "d3", "d4"];
+      return ["d1", "d2", "d3"];
+    }
+    function syncDetailRows() {
+      const count = getDetailSlots().length;
+      document.querySelectorAll("[data-drow]").forEach(el => {
+        el.style.display = Number(el.dataset.drow) <= count ? "flex" : "none";
+      });
+    }
+    syncDetailRows();
+    detailLayoutEl.addEventListener("change", () => {
+      localStorage.setItem(KEY_STORE + "detailLayout", detailLayoutEl.value);
+      syncDetailRows();
+      renderPreview();
+    });
+
+    const slotPrompts = {
+      hero: "Commercial studio product photography of this exact product standing on a clean reflective acrylic surface with subtle product reflection underneath, soft studio lighting, pure light gradient background, no text",
+      p1: "High-end commercial advertising photo of this exact product with dramatic studio lighting and sleek surface reflection, crisp focus, no text",
+      p2: "Lifestyle tabletop photography of this exact product arranged neatly on a modern table with matching aesthetic props, warm natural daylight, no text",
+      p3: "Top-down flatlay overhead view of this exact product on a clean stylish table surrounded by complementary minimal lifestyle props, bright editorial look, no text",
+      p4: "Realistic close-up photo of this exact product held gently on a person's open palm to show natural real-life scale, clean bright background, no text",
+      p5: "Realistic everyday usage lifestyle photo showing a person using this exact product naturally in a real setting, sharp focus, no text",
+      d1: "EXTREME MACRO CLOSE-UP ZOOMED IN photo filling the frame with the product's surface finish, edge craftsmanship, and thickness, crisp studio lighting, NOT a full-product distant shot, no text",
+      d2: "EXTREME MACRO CLOSE-UP ZOOMED IN detail shot focusing tightly on the key texture, adhesive/backing, or functional joint of this exact product, crisp lighting, no text",
+      d3: "EXTREME MACRO CLOSE-UP ZOOMED IN detail shot highlighting the fine build quality, edge cut, or material weave of this exact product, crisp lighting, no text",
+      d4: "EXTREME MACRO CLOSE-UP ZOOMED IN detail shot highlighting another close-up structural detail of this exact product, no text",
+      before: "Realistic messy, cluttered everyday scene before using an organizer or this product (do NOT include this product), natural home lighting, no text",
+      after: "Bright, neatly organized everyday scene actively using this exact product to solve the clutter, crisp clean home lighting, no text"
+    };
+
+    const DEFAULTS = {
+      edBadge: "핵심 특장점 배지",
+      edTitle: "상품명을 입력하고 AI 생성을 눌러주세요",
+      edMidMode: "checkpoint",
+      edCheckQ: "이런 불편함, 혹시 겪고 계신가요?",
+      edCheckItems: "첫 번째 추천 대상 분\n두 번째 추천 대상 분\n세 번째 추천 대상 분\n네 번째 추천 대상 분\n다섯 번째 추천 대상 분",
+      edBaTitle: "사용 전후 차이,\n직접 비교해 보세요!",
+      edBeforeCap: "사용 전",
+      edAfterCap: "사용 후",
+      p1Title: "우수한 내구성", p1Desc: "제품의 핵심 강점을 소비자 눈높이로\n쉽고 직관적인 2줄 문구로 설명합니다.",
+      p2Title: "편리한 사용", p2Desc: "실제 사용할 때 느끼는 편리함을\n부담 없는 일상 언어로 전달합니다.",
+      p3Title: "깔끔한 디자인", p3Desc: "어디에 두어도 잘 어울리는 완성도와\n디테일한 마감 처리를 강조합니다.",
+      p4Title: "안정적인 성능", p4Desc: "오래 사용해도 변함없는 안정감으로\n만족스러운 사용 경험을 제공합니다.",
+      p5Title: "다양한 활용도", p5Desc: "일상 속 여러 상황에서 두루 활용하기 좋아\n실용성이 뛰어난 제품입니다.",
+      edSizeNote: "측정 방법에 따라 +-1~2cm 정도의 오차가 발생할 수 있습니다.",
+      infoName: "", infoComp: "상세페이지 참조", infoSize: "상세페이지 참조", infoMat: "", infoOrig: "중국 OEM"
+    };
+
+    const getVal = k => localStorage.getItem(KEY_STORE + k) ?? DEFAULTS[k];
+    const setVal = (k, v) => localStorage.setItem(KEY_STORE + k, String(v));
+
+    const providerEl = document.getElementById("ai-provider");
+    const apiKeyEl = document.getElementById("api-key");
+    const apiKeyLabelEl = document.getElementById("api-key-label");
+    const imgModelEl = document.getElementById("img-model");
+    const openaiQualityEl = document.getElementById("openai-quality");
+    const geminiModelWrap = document.getElementById("gemini-model-wrap");
+    const openaiModelWrap = document.getElementById("openai-model-wrap");
+
+    function syncProviderUI() {
+      const p = providerEl.value;
+      geminiModelWrap.style.display = p === "gemini" ? "block" : "none";
+      openaiModelWrap.style.display = p === "openai" ? "block" : "none";
+      apiKeyLabelEl.textContent = p === "openai" ? "OpenAI API 키 (sk-...)" : "Gemini API 키 (AIza...)";
+      apiKeyEl.placeholder = p === "openai" ? "sk-... 키 붙여넣기" : "AIza... 키 붙여넣기";
+      apiKeyEl.value = localStorage.getItem(KEY_STORE + "apiKey_" + p) || localStorage.getItem(KEY_STORE + "apiKey") || "";
+    }
+    providerEl.value = localStorage.getItem(KEY_STORE + "provider") || "openai";
+    imgModelEl.value = localStorage.getItem(KEY_STORE + "imgModel") || "gemini-2.5-flash-image";
+    openaiQualityEl.value = localStorage.getItem(KEY_STORE + "openaiQuality") || "medium";
+    syncProviderUI();
+
+    providerEl.addEventListener("change", () => {
+      localStorage.setItem(KEY_STORE + "provider", providerEl.value);
+      syncProviderUI();
+    });
+    apiKeyEl.addEventListener("input", () => localStorage.setItem(KEY_STORE + "apiKey_" + providerEl.value, apiKeyEl.value.trim()));
+    imgModelEl.addEventListener("change", () => localStorage.setItem(KEY_STORE + "imgModel", imgModelEl.value));
+    openaiQualityEl.addEventListener("change", () => localStorage.setItem(KEY_STORE + "openaiQuality", openaiQualityEl.value));
+
+    function hexToRgb(hex) {
+      const h = hex.replace("#", "");
+      return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)];
+    }
+    function mixWhite(hex, ratio) {
+      const [r,g,b] = hexToRgb(hex);
+      return `rgb(${Math.round(r + (255-r)*ratio)}, ${Math.round(g + (255-g)*ratio)}, ${Math.round(b + (255-b)*ratio)})`;
+    }
+    function darkenHex(hex, ratio=0.18) {
+      const [r,g,b] = hexToRgb(hex);
+      return `rgb(${Math.round(r*(1-ratio))}, ${Math.round(g*(1-ratio))}, ${Math.round(b*(1-ratio))})`;
+    }
+    let themeColor = localStorage.getItem(KEY_STORE + "themeColor") || "#2563EB";
+    function applyThemeColor(hex) {
+      themeColor = hex;
+      localStorage.setItem(KEY_STORE + "themeColor", hex);
+      const root = document.documentElement.style;
+      root.setProperty("--theme", hex);
+      root.setProperty("--theme-dark", darkenHex(hex, 0.2));
+      root.setProperty("--theme-soft", mixWhite(hex, 0.94));
+      root.setProperty("--theme-border", mixWhite(hex, 0.8));
+      document.getElementById("theme-picker").value = hex;
+      document.querySelectorAll("#color-swatches .swatch").forEach(sw => {
+        sw.classList.toggle("active", sw.dataset.color.toLowerCase() === hex.toLowerCase());
+      });
+    }
+    applyThemeColor(themeColor);
+    document.querySelectorAll("#color-swatches .swatch").forEach(sw => {
+      sw.addEventListener("click", () => applyThemeColor(sw.dataset.color));
+    });
+    document.getElementById("theme-picker").addEventListener("input", e => applyThemeColor(e.target.value));
+
+    const MOOD_PRESETS = {
+      auto: { label: "무드: 자동 (AI 추천)", prompt: "" },
+      custom_only: { label: "직접 요청만 단독 사용", prompt: "" },
+      studio_reflect: { label: "밝은 스튜디오 반사 광고컷", prompt: "High-end commercial studio product photography of this exact product standing on a sleek reflective acrylic surface with subtle mirror reflection underneath, crisp studio rim lighting, clean bright gradient background, no text" },
+      dark_reflect: { label: "다크 스튜디오 반사 웹화보", prompt: "Luxury dark studio editorial product photography of this exact product standing on a sleek black glossy surface with a crisp mirror reflection underneath, dramatic soft rim lighting on a deep charcoal dark background, no text" },
+      natural_daily: { label: "일상 자연광 라이프스타일", prompt: "Authentic natural daylight everyday home lifestyle photo of this exact product placed naturally in a clean bright living space, realistic candid camera look without artificial effects, no text" },
+      multi_set: { label: "세트 구성 (제품 3개 배치 컷)", prompt: "Clean commercial studio lifestyle photo showing 3 identical pieces of this exact product neatly arranged together side by side in an aesthetically pleasing set composition, bright clean background, no text" },
+      table_props: { label: "감성 소품 테이블 컷", prompt: "Lifestyle tabletop commercial photography of this exact product neatly arranged on a stylish table with matching aesthetic props, warm natural window light, no text" },
+      flatlay: { label: "감성 소품 항공뷰(탑뷰)", prompt: "Top-down flatlay overhead photography of this exact product placed on a clean aesthetic table surrounded by matching lifestyle props, crisp studio lighting, no text" },
+      palm_scale: { label: "손바닥 크기 비교 컷", prompt: "Realistic close-up lifestyle photo of this exact product resting gently on an open adult palm to clearly show natural real-life scale, bright clean background, shallow depth of field, no text" },
+      impact_debris: { label: "공구·파편 임팩트 컷", prompt: "Dramatic high-impact 3D commercial product photography of this exact product floating in a dynamic dark virtual studio space with flying metallic sparks, particles, and energy light trails, ultra sharp, no text" },
+      nature: { label: "네이처 내추럴 컷", prompt: "Natural outdoor close-up photography of this exact product placed on natural stone or wood beside fresh green leaves, clean bright even daylight without sunflare or light rays, organic clean mood, no text" },
+      floating: { label: "소프트 플로팅 화보", prompt: "Soft floating commercial editorial photo of this exact product suspended gracefully in clean bright pastel studio lighting, crisp minimal aesthetic without lens flare, no text" },
+      ocean: { label: "오션 다이내믹 컷", prompt: "Dynamic crystal-clear splashing water action shot of this exact product surrounded by crisp water droplets and motion, bright energetic studio lighting, no text" },
+      usage: { label: "실제 사용 컷", prompt: "Realistic everyday lifestyle usage photo showing a person naturally using this exact product in a real environment, crisp focus, authentic daylight, no text" }
+    };
+
+    // Collapsible section cards
+    document.querySelectorAll(".card > .section-title").forEach(titleEl => {
+      const arrow = document.createElement("span");
+      arrow.className = "fold-arrow";
+      arrow.textContent = "▼";
+      titleEl.appendChild(arrow);
+      titleEl.addEventListener("click", () => {
+        titleEl.closest(".card")?.classList.toggle("collapsed");
+      });
+    });
+
+    const pointsEditor = document.getElementById("points-editor");
+    for (let i = 1; i <= 5; i++) {
+      const card = document.createElement("div");
+      card.className = "slot-card";
+      card.innerHTML = `
+        <div class="slot-head"><strong>POINT. 0${i}</strong><div style="display:flex;gap:5px;align-items:center;"><button type="button" class="btn-small regen-desc-btn" data-desc-idx="${i}" style="padding:3px 8px;font-size:11px;background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0;border-radius:6px;cursor:pointer;">✏️ 제목에 맞춰 설명만</button><button type="button" class="btn-small regen-copy-btn" data-copy-idx="${i}" style="padding:3px 8px;font-size:11px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:6px;cursor:pointer;">🔄 문구만 새로 뽑기</button><span class="fold-arrow">▼</span></div></div>
+        <div class="field"><label>대제목</label><input type="text" id="ed-p${i}-title"></div>
+        <div class="field"><label>설명 (2줄)</label><textarea id="ed-p${i}-desc"></textarea></div>
+        <div class="img-pick-row">
+          <img id="thumb-p${i}" class="img-thumb" alt="">
+          <select class="mood-sel" data-mood-slot="p${i}" style="width:auto;min-height:38px;padding:6px 10px;font-size:12px;"></select>
+          <select class="qty-sel" data-qty-slot="p${i}" style="width:auto;min-height:38px;padding:6px 8px;font-size:12px;"></select>
+          <label class="file-label">참고사진 올리기(선택)<input type="file" accept="image/*" data-slot-ref="p${i}"></label>
+          <button class="btn-small regen-btn" type="button" data-regen="p${i}" style="background:var(--key);color:#fff;">선택 무드·사진으로 AI 뽑기</button>
+          <label class="file-label">완성사진 직접 넣기(무료)<input type="file" accept="image/*" data-slot="p${i}"></label>
+        </div>
+        <div class="hint" id="ref-hint-p${i}" style="margin-bottom:6px;">참고사진: 상단 공용 사진 사용 중</div>
+        <div class="field"><input type="text" class="custom-mood-in" data-custom-slot="p${i}" placeholder="직접 연출 요청 (비워두면 선택 무드/자동 적용)"></div>
+      `;
+      pointsEditor.appendChild(card);
+      card.querySelector(".slot-head").addEventListener("click", e => {
+        if (e.target.closest(".regen-copy-btn") || e.target.closest(".regen-desc-btn")) return;
+        card.classList.toggle("collapsed");
+      });
+    }
+
+    document.querySelectorAll(".regen-desc-btn").forEach(btn => {
+      btn.addEventListener("click", async e => {
+        e.stopPropagation();
+        const idx = Number(btn.dataset.descIdx);
+        const apiKey = apiKeyEl.value.trim();
+        if (!apiKey) return setStatus("ai-status", `먼저 ${providerEl.value === "openai" ? "OpenAI" : "Gemini"} API 키를 입력해 주세요.`, "err");
+        const productName = inName.value.trim() || getVal("edTitle") || "상품";
+        const material = inMat.value.trim() || getVal("infoMat") || "상세페이지 참조";
+        const userTitle = document.getElementById(`ed-p${idx}-title`).value.trim() || getVal(`p${idx}Title`);
+        if (!userTitle) return setStatus("ai-status", `먼저 POINT. 0${idx} 대제목을 입력해 주세요.`, "err");
+        const prompt = `상품명: "${productName}", 재질: "${material}"\n판매자가 정한 POINT. 0${idx} 대제목: "${userTitle}"\n이 대제목의 의미에 딱 맞는 쿠팡 상세페이지 2줄 설명(desc)만 작성해 주세요.\n규칙:\n- 대제목("${userTitle}")의 내용에 정확히 맞춰 설명할 것\n- desc: 반드시 2줄(\\n 구분), 첫째 줄 공백 포함 20~26자, 둘째 줄 공백 포함 21~27자 유지 (19자 미만 금지!)\n- 어미: "~할 수 있습니다", "~방지해줍니다", "~도와줍니다", "~더해줍니다"\n- 금지어(적합한, 다목적, 최적의, 탁월한, 효과적, 효율적, 완벽히, 극대화, 알레르기, 알러지, 아토피, 예방, 항균, 살균, 진드기, 치료, 마모, 미관, 소각, 확답/과장, 유아/어린이) 절대 금지 -> 자연스러운 일상 표현 사용\n- JSON만 반환: {"desc": "..."}`;
+        btn.disabled = true;
+        const origTxt = btn.textContent;
+        btn.textContent = "작성 중...";
+        try {
+          let out = {};
+          if (providerEl.value === "openai") {
+            const cleanKey = apiKey.replace(/[^\x21-\x7E]/g, "");
+            const res = await fetch("https://api.openai.com/v1/chat/completions", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "Authorization": `Bearer ${cleanKey}` },
+              body: JSON.stringify({ model: "gpt-4o", response_format: { type: "json_object" }, messages: [{ role: "user", content: prompt }] })
+            });
+            const j = await res.json();
+            if (!res.ok) throw new Error(j.error?.message || "설명 생성 오류");
+            out = JSON.parse(j.choices?.[0]?.message?.content || "{}");
+          } else {
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json" } })
+            });
+            const j = await res.json();
+            if (!res.ok) throw new Error(j.error?.message || "설명 생성 오류");
+            out = JSON.parse(j.candidates?.[0]?.content?.parts?.[0]?.text || "{}");
+          }
+          if (out.desc) {
+            document.getElementById(`ed-p${idx}-desc`).value = out.desc;
+            setVal(`p${idx}Desc`, out.desc);
+          }
+          renderPreview();
+          setStatus("ai-status", `POINT. 0${idx} "${userTitle}"에 맞춰 설명을 바꿨어요!`, "ok");
+        } catch (err) {
+          setStatus("ai-status", "설명 생성 오류: " + err.message, "err");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = origTxt;
+        }
+      });
+    });
+
+    document.querySelectorAll(".regen-copy-btn").forEach(btn => {
+      btn.addEventListener("click", async e => {
+        e.stopPropagation();
+        const idx = Number(btn.dataset.copyIdx);
+        const apiKey = apiKeyEl.value.trim();
+        if (!apiKey) return setStatus("ai-status", `먼저 ${providerEl.value === "openai" ? "OpenAI" : "Gemini"} API 키를 입력해 주세요.`, "err");
+        const productName = inName.value.trim() || getVal("edTitle") || "상품";
+        const material = inMat.value.trim() || getVal("infoMat") || "상세페이지 참조";
+        const others = [1,2,3,4,5].filter(n => n !== idx).map(n => `POINT.0${n}: ${getVal("p" + n + "Title")}`).join(", ");
+        const curTitle = getVal(`p${idx}Title`);
+        const prompt = `상품명: "${productName}", 재질: "${material}"\n현재 다른 포인트들(${others}) 및 기존 제목("${curTitle}")과 절대 겹치지 않는 새로운 쿠팡 상세페이지 소구점 1개만 작성해 주세요.\n규칙:\n- title: 소구점만 짧은 명사형(5~11자)\n- desc: 절대 짧게 쓰지 말고 반드시 2줄(\\n 구분), 첫째 줄 공백 포함 20~26자, 둘째 줄 공백 포함 21~27자 유지 (19자 미만 절대 금지!)\n- 반드시 참고할 실제 길이 예시:\n  "안쪽과 바깥쪽에 각각 경사 눈금을 적용해\\n전후와 좌우 기울기를 함께 확인할 수 있습니다."\n- 어미: "~할 수 있습니다", "~방지해줍니다", "~도와줍니다" (확답/과장 금지)\n- 금지어(적합한, 다목적, 최적의, 탁월한, 효과적, 효율적, 완벽히, 극대화, 알레르기, 알러지, 아토피, 예방, 항균, 살균, 진드기, 치료, 마모, 미관, 소각, 유아, 어린이) 절대 금지 -> 자연스러운 한국어("어울리는", "편하게 쓰는", "오염", "스크래치", "얼룩") 사용\n- JSON만 반환: {"title": "...", "desc": "..."}`;
+        btn.disabled = true;
+        const origTxt = btn.textContent;
+        btn.textContent = "생성 중...";
+        try {
+          let out = {};
+          if (providerEl.value === "openai") {
+            const cleanKey = apiKey.replace(/[^\x21-\x7E]/g, "");
+            const res = await fetch("https://api.openai.com/v1/chat/completions", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "Authorization": `Bearer ${cleanKey}` },
+              body: JSON.stringify({ model: "gpt-4o", response_format: { type: "json_object" }, messages: [{ role: "user", content: prompt }] })
+            });
+            const j = await res.json();
+            if (!res.ok) throw new Error(j.error?.message || "문구 생성 오류");
+            out = JSON.parse(j.choices?.[0]?.message?.content || "{}");
+          } else {
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json" } })
+            });
+            const j = await res.json();
+            if (!res.ok) throw new Error(j.error?.message || "문구 생성 오류");
+            out = JSON.parse(j.candidates?.[0]?.content?.parts?.[0]?.text || "{}");
+          }
+          if (out.title) {
+            document.getElementById(`ed-p${idx}-title`).value = out.title;
+            setVal(`p${idx}Title`, out.title);
+          }
+          if (out.desc) {
+            document.getElementById(`ed-p${idx}-desc`).value = out.desc;
+            setVal(`p${idx}Desc`, out.desc);
+          }
+          renderPreview();
+          setStatus("ai-status", `POINT. 0${idx} 문구만 새로 바꿨어요!`, "ok");
+        } catch (err) {
+          setStatus("ai-status", "문구 새로 뽑기 오류: " + err.message, "err");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = origTxt;
+        }
+      });
+    });
+
+    document.querySelectorAll(".mood-sel").forEach(sel => {
+      Object.entries(MOOD_PRESETS).forEach(([k, v]) => {
+        const opt = document.createElement("option");
+        opt.value = k;
+        opt.textContent = v.label;
+        sel.appendChild(opt);
+      });
+      const slot = sel.dataset.moodSlot;
+      sel.value = localStorage.getItem(KEY_STORE + "mood_" + slot) || "auto";
+      sel.addEventListener("change", () => localStorage.setItem(KEY_STORE + "mood_" + slot, sel.value));
+    });
+    const QTY_OPTS = [["auto", "개수: 자동"], ["1", "1개"], ["2", "2개"], ["3", "3개"], ["4", "4개"], ["5", "5개"], ["6", "6개"], ["10", "10개"]];
+    document.querySelectorAll(".qty-sel").forEach(sel => {
+      QTY_OPTS.forEach(([v, lbl]) => {
+        const opt = document.createElement("option");
+        opt.value = v; opt.textContent = lbl;
+        sel.appendChild(opt);
+      });
+      const slot = sel.dataset.qtySlot;
+      sel.value = localStorage.getItem(KEY_STORE + "qty_" + slot) || "auto";
+      sel.addEventListener("change", () => localStorage.setItem(KEY_STORE + "qty_" + slot, sel.value));
+    });
+    document.querySelectorAll(".custom-mood-in").forEach(inp => {
+      const slot = inp.dataset.customSlot;
+      inp.value = localStorage.getItem(KEY_STORE + "custom_mood_" + slot) || "";
+      inp.addEventListener("input", () => localStorage.setItem(KEY_STORE + "custom_mood_" + slot, inp.value));
+    });
+
+    const sizeUnitEl = document.getElementById("size-unit");
+    const sizeDimsEl = document.getElementById("size-dims");
+    sizeUnitEl.value = localStorage.getItem(KEY_STORE + "sizeUnit") || "cm";
+    sizeDimsEl.value = localStorage.getItem(KEY_STORE + "sizeDims") || "";
+    sizeUnitEl.addEventListener("change", () => localStorage.setItem(KEY_STORE + "sizeUnit", sizeUnitEl.value));
+    sizeDimsEl.addEventListener("input", () => localStorage.setItem(KEY_STORE + "sizeDims", sizeDimsEl.value));
+
+    const globalSpecEl = document.getElementById("in-global-spec");
+    globalSpecEl.value = localStorage.getItem(KEY_STORE + "globalSpec") || "";
+    globalSpecEl.addEventListener("input", () => localStorage.setItem(KEY_STORE + "globalSpec", globalSpecEl.value));
+
+    const slotRefImages = {};
+    function buildColorOverrideEn(txt) {
+      if (!txt) return "";
+      const map = [
+        [/아이보리|크림/i, "warm ivory / cream off-white"],
+        [/화이트|흰색|백색/i, "pure crisp white"],
+        [/블랙|검정|검은색/i, "solid black"],
+        [/베이지/i, "warm beige"],
+        [/그레이|회색/i, "neutral gray"],
+        [/네이비|남색/i, "deep navy blue"],
+        [/브라운|갈색/i, "warm brown"],
+        [/그린|초록|민트/i, "green"],
+        [/핑크|분홍/i, "pastel pink"],
+        [/블루|파랑|하늘/i, "blue"]
+      ];
+      for (const [re, en] of map) {
+        if (re.test(txt)) {
+          return `MANDATORY PRODUCT RECOLOR: The product itself MUST be ${en} in color. Completely recolor the product from the reference photo to ${en}, and DO NOT keep any pink/blue/other original color from the reference photo. `;
+        }
+      }
+      return "";
+    }
+
+    function resolvePrompt(slot) {
+      const globalSpec = globalSpecEl.value.trim();
+      const dimsVal = sizeDimsEl.value.trim();
+      const unitVal = sizeUnitEl.value || "cm";
+      const colorOverride = (globalSpec && detectedColorEn)
+        ? `MANDATORY PRODUCT RECOLOR: The product itself MUST be ${detectedColorEn} in color. Completely recolor the product from the reference photo to ${detectedColorEn}, and DO NOT keep any pink/blue/other original color from the reference photo. `
+        : buildColorOverrideEn(globalSpec);
+      const scaleRule = (dimsVal && slot !== "size")
+        ? `ACTUAL REAL-LIFE SCALE: The product is strictly ${dimsVal} ${unitVal} in size—keep its exact compact real-world dimensions and rectangular/original shape in the scene (for example, do NOT turn a small cover/pad into a huge blanket or oversized sheet). `
+        : "";
+      const specPrefix = (globalSpec || scaleRule)
+        ? `${colorOverride}${scaleRule}${globalSpec ? `SELLER OVERRIDE (HIGHEST PRIORITY - OVERRIDES reference photo color/quantity/size if different): "${globalSpec}". ` : ""}`
+        : "";
+      if (slot === "size") {
+        const unit = sizeUnitEl.value || "cm";
+        const dims = sizeDimsEl.value.trim();
+        return specPrefix + `CRITICAL: Pure solid white #FFFFFF background ONLY, zero shadows, zero props, zero background color. Create a clean minimalist e-commerce product dimension spec diagram of this exact product (using the product's requested/main color, e.g. from the main product photo or SELLER OVERRIDE) with ONLY crisp thin black dimension lines, black arrows, and clean black numbers in ${unit} (${dims ? "use exact dimensions: " + dims + " " + unit : "read the exact dimensions from the reference size photo and show ONLY in " + unit + ", converting/removing any inch values"}). Do NOT write any descriptive words like '폭', '길이', '지름', 'width', 'length', or inch units—show ONLY the numeric measurements and ${unit} (e.g., 60cm, 24cm). Remove all Chinese or foreign characters completely.`;
+      }
+      const customEl = document.querySelector(`.custom-mood-in[data-custom-slot="${slot}"]`);
+      const customTxt = customEl ? customEl.value.trim() : "";
+      const wantsText = /문구|글씨|글자|텍스트|표기|넣어|적어|써줘|배지|라벨|안내|권장/.test(customTxt);
+      const textRule = wantsText
+        ? "Remove all Chinese characters and watermarks from the reference photo, and cleanly render ONLY the exact Korean text/badge requested by the seller below with crisp legible typography. "
+        : "The reference photo may contain Chinese characters, watermarks, text overlays, or callout badges—COMPLETELY REMOVE ALL Chinese text, letters, numbers, watermarks, and graphic overlays. Output image must contain ZERO text of any language. ";
+      const keepRule = specPrefix + "CRITICAL: Output MUST be ONE SINGLE FULL-FRAME PHOTOGRAPH ONLY—NEVER create a split-screen, 2-panel, 3-panel, grid, or collage image (even if the reference image has multiple panels/collages, extract and compose ONLY ONE unified single scene without white borders or dividing lines). Keep the exact product design, material, texture, proportions, and thickness from the reference photo consistent (unless overridden by SELLER OVERRIDE above, e.g., changing the product color to white/ivory), while FREELY changing camera angle, zoom level, pose, and real-life usage/action context as described below. " + textRule + "ALWAYS include a natural, stylish real-world or editorial background that LOGICALLY MATCHES the product's actual category and use case (for example: fishing gear on a clean hobby/tackle workbench, wooden dock, or outdoor gear table; tools in a clean workshop; NEVER place non-kitchen items like fishing gear or tools in a kitchen with vegetables/food!). Keep colors vibrant, crisp, fresh, and naturally bright—NO gloomy, dim, or muddy dark tones, and NO artificial sunflare or lens flare. ";
+      const selEl = document.querySelector(`.mood-sel[data-mood-slot="${slot}"]`);
+      const chosenMood = selEl ? selEl.value : "auto";
+      const qtyEl = document.querySelector(`.qty-sel[data-qty-slot="${slot}"]`);
+      const qtyVal = qtyEl ? qtyEl.value : "auto";
+      const baseScene = chosenMood === "custom_only"
+        ? ""
+        : ((chosenMood !== "auto" && MOOD_PRESETS[chosenMood])
+          ? MOOD_PRESETS[chosenMood].prompt
+          : slotPrompts[slot]);
+      let finalP = keepRule + (baseScene ? baseScene + ". " : "");
+      if (qtyVal !== "auto") finalP += `QUANTITY REQUIREMENT: Show EXACTLY ${qtyVal} identical pieces of this product (all the exact same size) arranged naturally in the scene. `;
+      if (globalSpec) finalP += `GLOBAL PRODUCT SPEC & COUNT RULE: ${globalSpec}. `;
+      if (customTxt) finalP += `IMPORTANT SLOT REQUIREMENT: ${customTxt}`;
+      return finalP;
+    }
+    let detectedColorEn = "";
+    const slotRefMap = {};
+    function resolveRefSrcs(slot, activeSrcs) {
+      if (slot === "size" && slotImages.size && !slotRefImages.size) {
+        const sUrl = slotImages.size.src;
+        const sz = { mimeType: "image/jpeg", base64: (sUrl.split(",")[1] || ""), dataUrl: sUrl };
+        return activeSrcs[0] ? [sz, activeSrcs[0]] : [sz];
+      }
+      if (slotRefImages[slot]) {
+        return (slot === "size" && activeSrcs[0]) ? [slotRefImages[slot], activeSrcs[0]] : [slotRefImages[slot]];
+      }
+      if (activeSrcs.length <= 1) return activeSrcs;
+      const idx = typeof slotRefMap[slot] === "number" ? slotRefMap[slot] : 0;
+      const chosen = activeSrcs[idx % activeSrcs.length];
+      if (chosen !== activeSrcs[0] && !slot.startsWith("d")) {
+        return [activeSrcs[0], chosen];
+      }
+      return [chosen];
+    }
+
+    const fieldMap = [
+      ["ed-badge", "edBadge"], ["ed-title", "edTitle"],
+      ["ed-check-q", "edCheckQ"], ["ed-check-items", "edCheckItems"],
+      ["ed-ba-title", "edBaTitle"], ["ed-before-cap", "edBeforeCap"], ["ed-after-cap", "edAfterCap"],
+      ["ed-size-note", "edSizeNote"],
+      ["ed-info-name", "infoName"], ["ed-info-comp", "infoComp"],
+      ["ed-info-size", "infoSize"], ["ed-info-mat", "infoMat"], ["ed-info-orig", "infoOrig"]
+    ];
+    for (let i = 1; i <= 5; i++) {
+      fieldMap.push([`ed-p${i}-title`, `p${i}Title`]);
+      fieldMap.push([`ed-p${i}-desc`, `p${i}Desc`]);
+    }
+    fieldMap.forEach(([id, key]) => {
+      const el = document.getElementById(id);
+      el.value = getVal(key);
+      el.addEventListener("input", () => { setVal(key, el.value); renderPreview(); });
+    });
+
+    const inName = document.getElementById("in-name");
+    const inMat = document.getElementById("in-mat");
+    inName.addEventListener("input", () => {
+      document.getElementById("ed-title").value = inName.value;
+      document.getElementById("ed-info-name").value = inName.value;
+      setVal("edTitle", inName.value); setVal("infoName", inName.value);
+      renderPreview();
+    });
+    inMat.addEventListener("input", () => {
+      document.getElementById("ed-info-mat").value = inMat.value;
+      setVal("infoMat", inMat.value);
+      renderPreview();
+    });
+
+    const edMidMode = document.getElementById("ed-mid-mode");
+    const edCheckFields = document.getElementById("ed-check-fields");
+    const edBaFields = document.getElementById("ed-ba-fields");
+    edMidMode.value = getVal("edMidMode") || "checkpoint";
+    function syncMidMode() {
+      const m = edMidMode.value;
+      edCheckFields.classList.toggle("hidden", m !== "checkpoint");
+      edBaFields.classList.toggle("hidden", m !== "ba");
+    }
+    syncMidMode();
+    edMidMode.addEventListener("change", () => {
+      setVal("edMidMode", edMidMode.value);
+      syncMidMode();
+      renderPreview();
+    });
+
+    function setSrcPreview(idx, compressed) {
+      srcImages[idx] = compressed;
+      const box = document.getElementById(`up-box-${idx}`);
+      if (!box) return;
+      box.querySelectorAll("img, .up-del").forEach(el => el.remove());
+      if (!compressed) {
+        const inp = box.querySelector('input[type="file"]');
+        if (inp) inp.value = "";
+        return;
+      }
+      const img = document.createElement("img");
+      img.src = compressed.dataUrl;
+      box.appendChild(img);
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "up-del";
+      delBtn.title = "사진 삭제";
+      delBtn.textContent = "×";
+      delBtn.addEventListener("click", e => {
+        e.preventDefault();
+        e.stopPropagation();
+        setSrcPreview(idx, null);
+      });
+      box.appendChild(delBtn);
+    }
+
+    // Source photos (1~10)
+    document.querySelectorAll('input[type="file"][data-src]').forEach(inp => {
+    function compressDataUrl(dataUrl, maxSide = 1024) {
+      return new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const c = document.createElement("canvas");
+          c.width = w; c.height = h;
+          c.getContext("2d").drawImage(img, 0, 0, w, h);
+          const out = c.toDataURL("image/jpeg", 0.9);
+          resolve({ mimeType: "image/jpeg", base64: out.split(",")[1], dataUrl: out });
+        };
+        img.onerror = () => resolve({ mimeType: "image/jpeg", base64: dataUrl.split(",")[1], dataUrl });
+        img.src = dataUrl;
+      });
+    }
+
+      inp.addEventListener("change", () => {
+        const file = inp.files[0];
+        if (!file) return;
+        const idx = Number(inp.dataset.src);
+        const reader = new FileReader();
+        reader.onload = async () => {
+          const compressed = await compressDataUrl(reader.result, 1024);
+          setSrcPreview(idx, compressed);
+        };
+        reader.readAsDataURL(file);
+      });
+    });
+
+    // Per-slot reference photo override
+    document.querySelectorAll('input[type="file"][data-slot-ref]').forEach(inp => {
+      inp.addEventListener("change", () => {
+        const file = inp.files[0];
+        if (!file) return;
+        const slot = inp.dataset.slotRef;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = reader.result;
+          slotRefImages[slot] = { mimeType: file.type || "image/jpeg", base64: dataUrl.split(",")[1], dataUrl };
+          const hint = document.getElementById("ref-hint-" + slot);
+          if (hint) hint.textContent = `참고사진: 전용 사진 적용됨 (${file.name})`;
+        };
+        reader.readAsDataURL(file);
+      });
+    });
+
+    // Multi-file upload convenience for 1..10 slots
+    const multiSrcInput = document.getElementById("multi-src-upload");
+    if (multiSrcInput) {
+      multiSrcInput.addEventListener("change", () => {
+        const files = Array.from(multiSrcInput.files || []).slice(0, 10);
+        if (!files.length) return;
+        let idx = 0;
+        files.forEach(file => {
+          while (idx < 10 && srcImages[idx]) idx++;
+          const targetIdx = idx < 10 ? idx++ : null;
+          if (targetIdx === null) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              const MAX = 1024;
+              let w = img.naturalWidth, h = img.naturalHeight;
+              if (w > MAX || h > MAX) {
+                const sc = Math.min(MAX / w, MAX / h);
+                w = Math.round(w * sc); h = Math.round(h * sc);
+              }
+              const c = document.createElement("canvas");
+              c.width = w; c.height = h;
+              c.getContext("2d").drawImage(img, 0, 0, w, h);
+              const dataUrl = c.toDataURL("image/jpeg", 0.85);
+              setSrcPreview(targetIdx, { mimeType: "image/jpeg", base64: dataUrl.split(",")[1], dataUrl });
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+        multiSrcInput.value = "";
+      });
+    }
+
+    // Competitor reference screenshots (for copy inspiration only, compressed)
+    const compImgsInput = document.getElementById("in-competitor-imgs");
+    const compImgStatus = document.getElementById("comp-img-status");
+    const compImgClear = document.getElementById("comp-img-clear");
+    if (compImgsInput) {
+      compImgsInput.addEventListener("change", () => {
+        const files = Array.from(compImgsInput.files || []).slice(0, 6);
+        if (!files.length) return;
+        competitorImages = [];
+        let done = 0;
+        files.forEach(file => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              const MAX = 1024;
+              let w = img.naturalWidth, h = img.naturalHeight;
+              if (w > MAX || h > MAX) {
+                const sc = Math.min(MAX / w, MAX / h);
+                w = Math.round(w * sc); h = Math.round(h * sc);
+              }
+              const c = document.createElement("canvas");
+              c.width = w; c.height = h;
+              c.getContext("2d").drawImage(img, 0, 0, w, h);
+              const dataUrl = c.toDataURL("image/jpeg", 0.85);
+              competitorImages.push({ mimeType: "image/jpeg", base64: dataUrl.split(",")[1], dataUrl });
+              done++;
+              if (done === files.length) {
+                compImgStatus.textContent = `첨부된 캡처 ${competitorImages.length}장 (카피 참고 전용)`;
+                compImgClear.style.display = "inline-block";
+              }
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      });
+      compImgClear.addEventListener("click", () => {
+        competitorImages = [];
+        compImgsInput.value = "";
+        compImgStatus.textContent = "첨부된 캡처 0장";
+        compImgClear.style.display = "none";
+      });
+    }
+
+    // Manual slot overrides
+    document.querySelectorAll('input[type="file"][data-slot]').forEach(inp => {
+      inp.addEventListener("change", () => {
+        const file = inp.files[0];
+        if (!file) return;
+        const slot = inp.dataset.slot;
+        const reader = new FileReader();
+        reader.onload = () => setSlotDataUrl(slot, reader.result);
+        reader.readAsDataURL(file);
+      });
+    });
+
+    const sizeClearBtn = document.getElementById("size-clear-btn");
+    if (sizeClearBtn) {
+      sizeClearBtn.addEventListener("click", () => {
+        delete slotImages.size;
+        delete slotRefImages.size;
+        const th = document.getElementById("thumb-size"); if (th) th.removeAttribute("src");
+        const th2 = document.getElementById("thumb-size2"); if (th2) th2.removeAttribute("src");
+        document.querySelectorAll('input[data-slot="size"], input[data-slot-ref="size"]').forEach(i => { i.value = ""; });
+        sizeClearBtn.style.display = "none";
+        renderPreview();
+      });
+    }
+
+    function setSlotDataUrl(slot, dataUrl) {
+      const img = new Image();
+      img.onload = () => {
+        slotImages[slot] = img;
+        const th = document.getElementById("thumb-" + slot);
+        if (th) th.src = dataUrl;
+        if (slot === "size") {
+          const th2 = document.getElementById("thumb-size2");
+          if (th2) th2.src = dataUrl;
+          const clr = document.getElementById("size-clear-btn");
+          if (clr) clr.style.display = "inline-block";
+        }
+        renderPreview();
+      };
+      img.src = dataUrl;
+    }
+
+    function setStatus(id, msg, type = "") {
+      const el = document.getElementById(id);
+      el.textContent = msg;
+      el.className = "status-box show" + (type ? " " + type : "");
+    }
+
+    function dataUrlToBlob(dataUrl) {
+      const [head, b64] = dataUrl.split(",");
+      const mime = (head.match(/data:([^;]+)/) || [null, "image/png"])[1];
+      const bin = atob(b64);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return new Blob([arr], { type: mime });
+    }
+
+    function buildCopyInstruction(productName, material, activeCount = 1) {
+      const globalSpec = globalSpecEl.value.trim();
+      const dimsVal = sizeDimsEl.value.trim();
+      const unitVal = sizeUnitEl.value || "cm";
+      const compText = (document.getElementById("in-competitor-text")?.value || "").trim();
+      const compCount = competitorImages.length;
+      const compRule = (compText || compCount > 0)
+        ? `\n[타 판매자 참고 자료 활용 규칙 - 매우 중요]\n${compText ? `- 참고 텍스트:\n"""\n${compText}\n"""\n` : ""}${compCount > 0 ? `- 첨부된 이미지 중 앞의 ${activeCount}장(0~${activeCount - 1}번)이 우리 제품 본품 사진이고, 뒤의 ${compCount}장은 타 판매자 상세페이지 캡처입니다.\n` : ""}- 타 판매자 자료에서는 제품의 핵심 스펙·사용 장점 아이디어만 참고하되, **문장 구조·단어·어조는 절대 그대로 베끼지 말고 100% 새로운 문장으로 재작성**하세요.\n- 문구 길이와 형식은 반드시 아래 우리 양식(체크포인트 질문 + '~분' 5줄, POINT 대제목 8~14자, 설명 2줄·줄당 18~24자, 쿠팡 금지어·과대광고 100% 배제)에 정확히 맞추세요!\n- refIndex는 반드시 우리 제품 본품 사진(0~${activeCount - 1}번) 중에서만 고르세요.\n`
+        : "";
+      return `당신은 한국 쿠팡 상세페이지 전문 디렉터입니다.
+상품명: "${productName}"
+재질: "${material}"
+${dimsVal ? `실제 제품 크기: "${dimsVal} ${unitVal}" (매우 중요: 모든 영문 이미지 프롬프트에서 제품이 이 실제 크기로만 보이게 작성하세요! 예: 60x24cm 팔걸이 커버를 대형 이불·담요처럼 거대하게 묘사하는 것 절대 금지!)\n` : ""}${globalSpec ? `판매자 공통 색상·규격·구성 요청: "${globalSpec}" (매우 중요: 만약 특정 색상이 지정되었다면, prompts의 모든 영문 이미지 프롬프트(hero, p1~p5, d1~d3, after, before 제외) 맨 앞에 반드시 영어로 "RECOLOR the product to [지정 색상], completely replacing any pink/blue/other color in the reference photo"를 명시하세요!)` : ""}${compRule}
+첨부된 제품 사진(1~10장)을 분석해 아래 JSON 형식으로만 답하세요.
+
+규칙:
+1. [소비자 맞춤 쉬운 단어 & 자연스러운 어미 규칙 - 매우 엄격!]
+   - 딱딱한 AI·GPT 번역투·전문용어 절대 금지: "미관을 해치는", "마모", "소각", "파손", "내마모성", "인장강도", "챔질", **"적합한", "다목적", "최적의", "탁월한", "효과적으로", "효율적인", "완벽히", "극대화"** 같은 어색한 GPT 말투 절대 금지! 대신 한국 쇼핑몰 실무자가 쓰는 자연스럽고 쉬운 말("오염", "스크래치", "얼룩", "흠집", "먼지", "미끄럼", "어울리는", "다양하게 쓰기 좋은", "편하게 쓰는")로 풀어서 작성하세요.
+   - 어미/표현 스타일: 문장이 자연스럽게 이어지도록 쓰고, 딱딱한 단정형("장착합니다", "위험이 없습니다", "돕습니다") 대신 반드시 부드러운 실생활 서술형("~장착할 수 있습니다", "~방지해줍니다", "~도와줍니다", "~확인할 수 있습니다", "~사용할 수 있습니다")으로 작성하세요.
+1-1. [필수 준수 - 과대광고/법적 금지 표현] 아래 표현은 절대 사용 금지!
+   - 어린이/유아 관련 단어 절대 금지: "어린아이", "아이들", "어린이", "유아", "아기", "키즈" 등
+   - 응급/의료/효능/예방/과장 확답 절대 금지: "응급", "구급", **"알레르기", "알러지", "아토피", "예방", "진드기", "치료", "의학적"**, "완벽", "100%", "절대", "무조건", "보장", "걱정이 없습니다", "위험이 없습니다", "영구적" 등
+   - 검증되지 않은 기능성 단어 절대 금지: "UV차단", "자외선차단", "항균", "살균", "완전 방수", "친환경" 등 (상품명이나 첨부 사진에서 직접 확인되지 않은 기능 추측 금지! 단, 첨부 사진에 물방울이 맺히는 발수 테스트가 명확히 보이면 "생활 발수" 표현은 사용 가능)
+   - 확인되지 않은 사용 결과 단정 금지: 보이는 재질·형태·사용 방법·활용 공간 위주로 담백하게 작성.
+2. badge(인트로 작은 문구)는 반드시 공백 포함 **10~16자**의 자연스럽고 매력적인 문구로 작성하세요! ("아늑함 더하기"처럼 6~7자로 뚝 끊기는 어색한 표현 절대 금지! 좋은 예: "포근함을 더하는 공간", "폭신한 팔걸이 커버", "실내자전거 필수 부품", "편안한 페달링의 시작").
+3. checkQ는 반드시 "~움직이나요?", "~손상되었나요?", "~찾고 계신가요?", "~불편하셨나요?" 형태의 공감 2줄 질문(\\n 구분)으로 작성. (예: "페달을 밟을 때\\n발이 자꾸 움직이나요?")
+4. checkItems는 절대 단어만 쓰지 말고, 아래 예시처럼 구체적인 상황 + "~분"으로 끝나는 18~28자 문장 5개로 작성!
+   [좋은 예시]
+   - "페달에서 발이 미끄러지는 것이 불편한 분"
+   - "운동 중 발의 위치를 일정하게 유지하고 싶은 분"
+   - "발등을 감싸주는 안정적인 고정이 필요한 분"
+   - "기존 부품이 낡거나 손상되어 교체가 필요한 분"
+   - "실내에서도 보다 안정적인 사용감을 원하는 분"
+5. POINT. 01~05 구성 & 글자수 규칙 (매우 엄격하게 준수!):
+   - **[첨부 사진 기능 누락 절대 금지 - 매우 중요!]**: 첨부된 모든 제품 사진(0~${activeCount - 1}번)을 한 장도 빠짐없이 꼼꼼히 관찰하세요! 사진 속에 뚜렷하게 보이는 핵심 기능·구조·테스트 장면(예: **측면 수납 포켓/주머니에 리모컨·책 수납, 소파 틈새 끼움 고정, 물방울 튕기는 생활 발수, 퀄팅/누빔 마감, 미끄럼 방지 처리** 등)이 보이면 절대 빼먹지 말고 반드시 `POINT. 01 ~ 05`에 각각 핵심 소구점으로 넣은 뒤 `refIndex`로 해당 기능이 찍힌 사진 번호를 정확히 연결하세요!
+   - **소구점 순서(구매 핵심 우선순위)**:
+     · POINT. 01: 소비자가 이 제품을 사는 **가장 핵심적인 본질·기능·보호/차별화 강점** (예: 팔걸이 오염/스크래치 보호, 핵심 사용 기능 등)
+     · POINT. 02: **소재·질감·촉감** (첨부 사진에 원단/재질 사진이 있으면 반드시 여기서 원단·재질·촉감 강조! 예: "포근한 플러시 소재", "폭신한 EVA 소재")
+     · POINT. 03: **디자인·패턴·구조적 완성도/착용감** (예: "입체적인 꽈배기 패턴", "탄력 있는 밀착 핏")
+     · POINT. 04: **공간·인테리어 어울림 / 실용적 활용**
+     · POINT. 05: **간편한 설치/착용법 또는 손쉬운 세탁·관리** ("간편한 설치", "쉬운 사용법", "세탁"은 절대 01~03번에 넣지 말고 반드시 04~05번에만 배치!)
+   - **5개 주제 절대 중복 금지**: POINT. 01~05는 서로 다른 5가지 강점이어야 하며, 같은 내용이나 비슷한 장면이 겹치면 절대 안 됩니다.
+   - **단일 색상 요청 시 색상 소구점 금지**: 판매자 공통 요청에 특정 단일 색상(예: 아이보리, 블루)이 적혀 있으면 "다양한 색상", "여러 컬러 선택" 같은 소구점을 절대 만들지 마세요!
+   - **대제목(title)**: 반드시 깔끔한 명사형으로만 5~11자 작성! ("쉽게 세탁 가능", "간편하게 설치 가능"처럼 '~가능'이나 부사로 어색하게 끝나는 표현 절대 금지 -> 반드시 **"손쉬운 세탁", "간편한 설치", "넉넉한 포켓 수납", "생활 발수 원단", "우수한 내구성", "포근한 플러시 소재"**처럼 자연스러운 명사구로만 작성!)
+   - **설명(desc) 글자수 & 문체 절대 규칙**: 반드시 2줄(\\n 구분)로 작성하되 **첫째 줄 공백 포함 19~25자, 둘째 줄 공백 포함 21~27자**가 되게 꽉 채워 작성! 앞뒤 단어가 자연스럽게 이어져야 하며 "~할 수 있습니다", "~방지해줍니다", "~도와줍니다"로 마무리하세요.
+   [반드시 지켜야 할 좋은 desc 예시 - 글자수와 어미를 정확히 이 수준으로 맞추세요]
+   "안쪽과 바깥쪽에 각각 경사 눈금을 적용해\\n전후와 좌우 기울기를 함께 확인할 수 있습니다."
+   "원형 고리를 가볍게 눌러 열 수 있어\\n자동차 키와 열쇠를 손쉽게 연결할 수 있습니다."
+   "모자 안쪽에 패드를 부착하여 남는 공간을 줄이고\\n헐렁한 모자의 착용감을 조절할 수 있습니다."
+   "가볍고 탄력 있는 EVA 쿠션 소재로\\n머리에 닿는 부분을 부드럽게 받쳐줍니다."
+   "촘촘하게 엮은 꽈배기 패턴의 입체적인 질감으로\\n밋밋한 팔걸이에 포근한 분위기를 더해줍니다."
+6. prompts 객체의 각 영문 이미지 프롬프트 (전체 공통: 반드시 상품명 "${productName}"의 실제 사용 장소와 어울리는 공간·소품만 사용! 예: 낚시용품이면 매끈한 낚시 작업대·태클박스 상단·보트/호숫가 매끈한 테이블 등 **제품의 장착 방식(흡착판·집게 등)이 물리적으로 실제로 붙고 작동하는 매끈한 표면** 위에서 연출. 주방·식재료·음식·거친 흙바닥 같은 엉뚱한 배경 절대 금지! 또한 절대 어둡고 칙칙한 조명이나 텅 빈 단색 배경 금지, 제품 구조를 망가뜨려 벽/문에 엉뚱하게 박아 넣지 말고 실제 물리적 형태로만 연출!):
+   - hero(인트로 사진): 무조건 온전한 1장의 고급 웹화보/광고컷 느낌! 절대 위아래 2분할·콜라주·격자 금지, 화면 가득 1장의 프리미엄 실사용/화보 광고컷.
+   - p1~p5 공통: **5장 모두 카메라 구도·배경·피사체가 절대 겹치지 않게** 작성! (예: 똑같은 거실 소파 전체 정면 컷을 2번 이상 반복 금지! 각 포인트 대제목에 맞는 전용 장면—착용하는 손 클로즈업, 원단/패턴 질감 45도 컷, 아늑한 코너 사이드뷰, 오염/스크래치 방지 생활 컷, 세탁/관리 컷 등—을 각각 다르게 구성!)
+   - p1, p2(핵심 소구점): 각 포인트의 **대제목(title)과 설명(desc) 내용에 딱 맞는 장면**이면서도 감각적인 **웹화보 광고컷** 스타일로 작성! (예: 부착 관련 포인트면 실제로 부착해 활용하는 감각적 화보, 내구성/재질 포인트면 질감이 돋보이는 세련된 화보).
+   - p3~p5: 역시 각 포인트의 **대제목·설명 내용과 100% 어울리는 장면**으로, 네이처 내추럴 컷(우드/스톤/식물 등 자연스러운 배경), 감성 테이블 항공뷰, 손바닥/실사용 컷 등 밝고 내추럴하게 다양화!
+   - d1~d3: 반드시 "EXTREME MACRO CLOSE-UP ZOOMED IN"으로 일부분·표면·단면·질감이 화면 가득 확대된 진짜 디테일 클로즈업으로 작성!
+7. 첨부된 사진 순서대로 0번, 1번, 2번, 3번입니다. 각 사진에 실제로 무엇이 찍혀 있는지 정확히 보고, refIndex 객체에 각 슬롯의 **소구점 내용과 실제로 일치하는 사진 번호**를 지정하세요! (예: 흡착판 설명 포인트에는 반드시 흡착판이 찍힌 사진 번호, 전체 설치/사용 포인트에는 전체 본체 사진 번호, 디테일 클로즈업에는 해당 부위 사진 번호!)
+
+JSON 스키마:
+{
+  "colorEn": "판매자 요청에 특정 색상 또는 '첫번째/두번째 사진 색상' 지정 시 해당 사진의 실제 영어 색상명(예: warm ivory / cream off-white). 지정 없으면 빈 문자열",
+  "badge": "자연스러운 인트로 카피 (8~14자)",
+  "checkQ": "자연스러운 공감 질문 첫째줄\\n~불편하셨나요? / ~찾고 계신가요?",
+  "checkItems": [
+    "구체적인 상황 설명 ~분",
+    "구체적인 상황 설명 ~분",
+    "구체적인 상황 설명 ~분",
+    "구체적인 상황 설명 ~분",
+    "구체적인 상황 설명 ~분"
+  ],
+  "refIndex": {"hero": 0, "p1": 1, "p2": 0, "p3": 2, "p4": 1, "p5": 0, "d1": 0, "d2": 1, "d3": 2},
+  "baTitle": "BEFORE/AFTER 비교 섹션 제목 2줄 (\\n 포함)",
+  "beforeCap": "사용 전",
+  "afterCap": "사용 후",
+  "points": [
+    {"title": "소구점 대제목", "desc": "첫째줄\\n둘째줄"},
+    {"title": "소구점 대제목", "desc": "첫째줄\\n둘째줄"},
+    {"title": "소구점 대제목", "desc": "첫째줄\\n둘째줄"},
+    {"title": "소구점 대제목", "desc": "첫째줄\\n둘째줄"},
+    {"title": "소구점 대제목", "desc": "첫째줄\\n둘째줄"}
+  ],
+  "prompts": {
+    "hero": "English prompt...",
+    "p1": "English prompt...",
+    "p2": "English prompt...",
+    "p3": "English prompt...",
+    "p4": "English prompt...",
+    "p5": "English prompt...",
+    "d1": "English prompt...",
+    "d2": "English prompt...",
+    "d3": "English prompt...",
+    "before": "Realistic cluttered/problematic scene before using this product (do NOT include this product), natural lighting, no text",
+    "after": "Bright neatly organized/solved scene actively using this exact product, crisp natural lighting, no text"
+  }
+}`;
+    }
+
+    async function callOpenAICopy(apiKey, productName, material, activeSrcs) {
+      const cleanKey = apiKey.replace(/[^\x21-\x7E]/g, "");
+      const content = [{ type: "text", text: buildCopyInstruction(productName, material, activeSrcs.length) }];
+      activeSrcs.forEach(s => content.push({ type: "image_url", image_url: { url: s.dataUrl } }));
+      competitorImages.forEach(s => content.push({ type: "image_url", image_url: { url: s.dataUrl } }));
+      const res = await fetch("https://api.openai.com/v1/chat/completions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${cleanKey}` },
+        body: JSON.stringify({
+          model: "gpt-4o",
+          messages: [{ role: "user", content }],
+          response_format: { type: "json_object" }
+        })
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json?.error?.message || "OpenAI 카피 생성 오류");
+      return JSON.parse(json.choices?.[0]?.message?.content || "{}");
+    }
+
+    async function callOpenAIImage(apiKey, quality, prompt, activeSrcs) {
+      const cleanKey = apiKey.replace(/[^\x21-\x7E]/g, "");
+      const fd = new FormData();
+      fd.append("model", "gpt-image-2.6-flare");
+      fd.append("prompt", prompt);
+      fd.append("size", "1024x1024");
+      fd.append("quality", quality || "medium");
+      activeSrcs.slice(0, 3).forEach((s, idx) => {
+        fd.append("image[]", dataUrlToBlob(s.dataUrl), `ref${idx + 1}.jpg`);
+      });
+      const res = await fetch("https://api.openai.com/v1/images/edits", {
+        method: "POST",
+        headers: { "Authorization": `Bearer ${cleanKey}` },
+        body: fd
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json?.error?.message || "OpenAI 이미지 생성 오류");
+      const b64 = json?.data?.[0]?.b64_json;
+      if (b64) return `data:image/png;base64,${b64}`;
+      if (json?.data?.[0]?.url) return json.data[0].url;
+      throw new Error("OpenAI가 이미지를 반환하지 않았습니다.");
+    }
+
+    async function generateCopy(apiKey, productName, material, activeSrcs) {
+      const plan = providerEl.value === "openai"
+        ? await callOpenAICopy(apiKey, productName, material, activeSrcs)
+        : await callGeminiCopy(apiKey, productName, material, activeSrcs);
+      // Auto-check length (<19 chars) or banned/stiff AI wording before spending image credits
+      const badWordRe = /마모|미관|소각|적합한|적합|다목적|최적의|탁월한|효과적|효율적|완벽히|극대화|알레르기|알러지|아토피|예방|항균|살균|진드기|치료|장착합니다|위험이\s*없|돕습니다|완벽|100%|절대|무조건|유아|어린이|아기|어린아이|아이들|응급|자외선|UV/;
+      for (let pass = 0; pass < 2; pass++) {
+        const pts = plan?.points || [];
+        const badgeShort = String(plan?.badge || "").trim().length < 10 || badWordRe.test(String(plan?.badge || ""));
+        const needsFix = badgeShort || pts.some(pt => {
+          const lines = String(pt.desc || "").split("\n").map(s => s.trim()).filter(Boolean);
+          const awkwardTitle = /가능$|쉽게\s/.test(String(pt.title || "").trim());
+          return awkwardTitle || lines.length < 2 || lines.some(l => l.length < 19) || badWordRe.test(String(pt.desc || "")) || badWordRe.test(String(pt.title || ""));
+        });
+        if (!needsFix || providerEl.value !== "openai") break;
+        try {
+          const cleanKey = apiKey.replace(/[^\x21-\x7E]/g, "");
+          const fixPrompt = `아래 쿠팡 상세페이지 배지(badge)와 포인트 5개(points)를 소비자 맞춤 문체와 글자수 규칙에 맞게 다듬어 주세요.\n규칙:\n0. badge: 반드시 공백 포함 10~16자의 제품 맞춤형 자연스러운 문구 (예: "포근함을 더하는 공간", "폭신한 팔걸이 커버", 뚝 끊기는 짧은 표현 금지!)\n1. title: 반드시 깔끔한 명사구로만 5~11자 작성 ("쉽게 세탁 가능", "설치 가능"처럼 '~가능'이나 '쉽게~' 절대 금지 -> "손쉬운 세탁", "간편한 설치", "넉넉한 포켓 수납", "생활 발수 원단", "우수한 내구성")\n2. desc: 절대 짧게 쓰지 말고 반드시 2줄(\\n 구분), 첫째 줄 공백 포함 20~26자, 둘째 줄 공백 포함 21~27자 유지 (19자 미만 절대 금지!)\n3. 예시 길이와 어미: "안쪽과 바깥쪽에 각각 경사 눈금을 적용해\\n전후와 좌우 기울기를 함께 확인할 수 있습니다."\n4. 어미: "장착합니다"->"장착할 수 있습니다", "위험이 없습니다"->"방지해줍니다", "돕습니다"->"도와줍니다"\n5. 금지어(적합한, 다목적, 최적의, 탁월한, 효과적, 효율적, 완벽히, 극대화, 알레르기, 알러지, 아토피, 예방, 항균, 살균, 진드기, 치료, 마모, 미관, 소각, 확답/과장, 유아/어린이) 절대 금지 -> "어울리는", "오염", "스크래치", "얼룩", "관리" 등 쉬운 말로 대체\n6. JSON만 반환: {"badge": "...", "points": [{"title": "...", "desc": "..."}, ...]}\n\n현재 데이터:\n${JSON.stringify({ badge: plan?.badge || "", points: pts })}`;
+          const res = await fetch("https://api.openai.com/v1/chat/completions", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Authorization": `Bearer ${cleanKey}` },
+            body: JSON.stringify({ model: "gpt-4o", response_format: { type: "json_object" }, messages: [{ role: "user", content: fixPrompt }] })
+          });
+          if (res.ok) {
+            const j = await res.json();
+            const fixed = JSON.parse(j.choices?.[0]?.message?.content || "{}");
+            if (fixed.badge && String(fixed.badge).trim().length >= 10) {
+              plan.badge = fixed.badge;
+            }
+            if (Array.isArray(fixed.points) && fixed.points.length === pts.length) {
+              plan.points = fixed.points;
+            }
+          }
+        } catch (_) {}
+      }
+      return plan;
+    }
+
+    async function generateSlotImage(apiKey, prompt, activeSrcs) {
+      if (providerEl.value === "openai") return callOpenAIImage(apiKey, openaiQualityEl.value, prompt, activeSrcs);
+      return callGeminiImage(apiKey, imgModelEl.value, prompt, activeSrcs);
+    }
+
+    async function callGeminiCopy(apiKey, productName, material, activeSrcs) {
+      const parts = activeSrcs.map(s => ({ inlineData: { mimeType: s.mimeType, data: s.base64 } }));
+      competitorImages.forEach(s => parts.push({ inlineData: { mimeType: s.mimeType, data: s.base64 } }));
+      parts.push({ text: buildCopyInstruction(productName, material, activeSrcs.length) });
+
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts }],
+          generationConfig: { responseMimeType: "application/json" }
+        })
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error?.message || "카피 생성 오류");
+      const raw = json.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+      return JSON.parse(raw);
+    }
+
+    async function callGeminiImage(apiKey, model, prompt, activeSrcs) {
+      const parts = activeSrcs.slice(0, 3).map(s => ({ inlineData: { mimeType: s.mimeType, data: s.base64 } }));
+      parts.push({ text: prompt });
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts }],
+          generationConfig: { responseModalities: ["IMAGE", "TEXT"] }
+        })
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error?.message || "이미지 생성 오류");
+      const outParts = json.candidates?.[0]?.content?.parts || [];
+      const imgPart = outParts.find(p => p.inlineData?.data);
+      if (!imgPart) throw new Error("모델이 이미지를 반환하지 않았습니다.");
+      return `data:${imgPart.inlineData.mimeType || "image/png"};base64,${imgPart.inlineData.data}`;
+    }
+
+    document.getElementById("ai-copy-only-btn").addEventListener("click", async () => {
+      const apiKey = apiKeyEl.value.trim();
+      const productName = inName.value.trim();
+      const material = inMat.value.trim() || "상세페이지 참조";
+      const activeSrcs = srcImages.filter(Boolean);
+      if (!apiKey) return setStatus("ai-status", `먼저 ${providerEl.value === "openai" ? "OpenAI" : "Gemini"} API 키를 입력해 주세요.`, "err");
+      if (!productName) return setStatus("ai-status", "상품명을 입력해 주세요.", "err");
+
+      const btn = document.getElementById("ai-copy-only-btn");
+      btn.disabled = true;
+      try {
+        setStatus("ai-status", "이미지 없이 전체 소구점·체크포인트 문구만 작성 중...");
+        const plan = await generateCopy(apiKey, productName, material, activeSrcs);
+
+        document.getElementById("ed-badge").value = plan.badge || "";
+        document.getElementById("ed-title").value = productName;
+        document.getElementById("ed-info-name").value = productName;
+        document.getElementById("ed-info-mat").value = material;
+        document.getElementById("ed-check-q").value = plan.checkQ || "";
+        document.getElementById("ed-check-items").value = (plan.checkItems || []).join("\n");
+        document.getElementById("ed-ba-title").value = plan.baTitle || getVal("edBaTitle");
+        document.getElementById("ed-before-cap").value = plan.beforeCap || getVal("edBeforeCap");
+        document.getElementById("ed-after-cap").value = plan.afterCap || getVal("edAfterCap");
+        setVal("edBadge", plan.badge || "");
+        setVal("edTitle", productName);
+        setVal("infoName", productName);
+        setVal("infoMat", material);
+        setVal("edCheckQ", plan.checkQ || "");
+        setVal("edCheckItems", (plan.checkItems || []).join("\n"));
+        if (plan.baTitle) setVal("edBaTitle", plan.baTitle);
+        if (plan.beforeCap) setVal("edBeforeCap", plan.beforeCap);
+        if (plan.afterCap) setVal("edAfterCap", plan.afterCap);
+
+        (plan.points || []).slice(0, 5).forEach((pt, idx) => {
+          const n = idx + 1;
+          document.getElementById(`ed-p${n}-title`).value = pt.title || "";
+          document.getElementById(`ed-p${n}-desc`).value = pt.desc || "";
+          setVal(`p${n}Title`, pt.title || "");
+          setVal(`p${n}Desc`, pt.desc || "");
+        });
+        detectedColorEn = (plan.colorEn || "").trim();
+        if (plan.prompts) Object.assign(slotPrompts, plan.prompts);
+        if (plan.refIndex) Object.assign(slotRefMap, plan.refIndex);
+        renderPreview();
+        setStatus("ai-status", "전체 문구만 생성 완료! 아래에서 사진을 직접 넣어 주세요.", "ok");
+      } catch (err) {
+        setStatus("ai-status", "오류: " + err.message, "err");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById("ai-generate-btn").addEventListener("click", async () => {
+      const apiKey = apiKeyEl.value.trim();
+      const productName = inName.value.trim();
+      const material = inMat.value.trim() || "상세페이지 참조";
+      const activeSrcs = srcImages.filter(Boolean);
+
+      if (!apiKey) return setStatus("ai-status", `먼저 ${providerEl.value === "openai" ? "OpenAI" : "Gemini"} API 키를 입력해 주세요.`, "err");
+      if (!productName) return setStatus("ai-status", "상품명을 입력해 주세요.", "err");
+      if (activeSrcs.length === 0) return setStatus("ai-status", "제품 사진을 최소 1장 이상 올려주세요.", "err");
+
+      const btn = document.getElementById("ai-generate-btn");
+      btn.disabled = true;
+      try {
+        setStatus("ai-status", "1/10 제품 분석 및 소구점 카피 작성 중...");
+        const plan = await generateCopy(apiKey, productName, material, activeSrcs);
+
+        document.getElementById("ed-badge").value = plan.badge || "";
+        document.getElementById("ed-title").value = productName;
+        document.getElementById("ed-info-name").value = productName;
+        document.getElementById("ed-info-mat").value = material;
+        document.getElementById("ed-check-q").value = plan.checkQ || "";
+        document.getElementById("ed-check-items").value = (plan.checkItems || []).join("\n");
+        document.getElementById("ed-ba-title").value = plan.baTitle || getVal("edBaTitle");
+        document.getElementById("ed-before-cap").value = plan.beforeCap || getVal("edBeforeCap");
+        document.getElementById("ed-after-cap").value = plan.afterCap || getVal("edAfterCap");
+        setVal("edBadge", plan.badge || "");
+        setVal("edTitle", productName);
+        setVal("infoName", productName);
+        setVal("infoMat", material);
+        setVal("edCheckQ", plan.checkQ || "");
+        setVal("edCheckItems", (plan.checkItems || []).join("\n"));
+        if (plan.baTitle) setVal("edBaTitle", plan.baTitle);
+        if (plan.beforeCap) setVal("edBeforeCap", plan.beforeCap);
+        if (plan.afterCap) setVal("edAfterCap", plan.afterCap);
+
+        (plan.points || []).slice(0, 5).forEach((pt, idx) => {
+          const n = idx + 1;
+          document.getElementById(`ed-p${n}-title`).value = pt.title || "";
+          document.getElementById(`ed-p${n}-desc`).value = pt.desc || "";
+          setVal(`p${n}Title`, pt.title || "");
+          setVal(`p${n}Desc`, pt.desc || "");
+        });
+        detectedColorEn = (plan.colorEn || "").trim();
+        if (plan.prompts) Object.assign(slotPrompts, plan.prompts);
+        if (plan.refIndex) Object.assign(slotRefMap, plan.refIndex);
+        renderPreview();
+
+        const extraMid = edMidMode.value === "ba" ? ["before", "after"] : [];
+        const includeSize = Boolean(sizeDimsEl.value.trim() || slotRefImages.size || slotImages.size);
+        const order = ["hero", ...extraMid, "p1", "p2", "p3", "p4", "p5", ...getDetailSlots(), ...(includeSize ? ["size"] : [])];
+        const totalSteps = order.length + 1;
+        for (let i = 0; i < order.length; i++) {
+          const slot = order[i];
+          setStatus("ai-status", `${i + 2}/${totalSteps} 이미지 생성 중 (${slot.toUpperCase()})...`);
+          const dataUrl = await generateSlotImage(apiKey, resolvePrompt(slot), resolveRefSrcs(slot, activeSrcs));
+          setSlotDataUrl(slot, dataUrl);
+        }
+        setStatus("ai-status", "전체 상세페이지 생성 완료! 오른쪽에서 확인하고 수정해 보세요.", "ok");
+      } catch (err) {
+        setStatus("ai-status", "오류: " + err.message, "err");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // Single slot regenerate
+    document.querySelectorAll(".regen-btn").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const slot = btn.dataset.regen;
+        const apiKey = apiKeyEl.value.trim();
+        const activeSrcs = srcImages.filter(Boolean);
+        if (!apiKey || activeSrcs.length === 0) return setStatus("ai-status", "API 키와 제품 사진 1장 이상이 필요해요.", "err");
+        btn.disabled = true;
+        try {
+          setStatus("ai-status", `${slot.toUpperCase()} 이미지 다시 생성 중...`);
+          const dataUrl = await generateSlotImage(apiKey, resolvePrompt(slot), resolveRefSrcs(slot, activeSrcs));
+          setSlotDataUrl(slot, dataUrl);
+          setStatus("ai-status", `${slot.toUpperCase()} 이미지 교체 완료!`, "ok");
+        } catch (err) {
+          setStatus("ai-status", "오류: " + err.message, "err");
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    });
+
+    function renderPreview() {
+      document.getElementById("pv-badge").textContent = getVal("edBadge");
+      document.getElementById("pv-title").textContent = getVal("edTitle");
+      if (slotImages.hero) document.getElementById("pv-hero-img").src = slotImages.hero.src;
+
+      const midMode = getVal("edMidMode") || "checkpoint";
+      document.getElementById("pv-check-sec").classList.toggle("hidden", midMode === "none");
+      if (midMode === "checkpoint") {
+        document.getElementById("pv-mid-eyebrow").textContent = "CHECK POINT";
+        document.getElementById("pv-check-q").textContent = getVal("edCheckQ");
+        document.getElementById("pv-check-body").classList.remove("hidden");
+        document.getElementById("pv-ba-body").classList.add("hidden");
+        const list = document.getElementById("pv-check-list");
+        list.innerHTML = "";
+        getVal("edCheckItems").split("\n").filter(s => s.trim()).forEach(line => {
+          const div = document.createElement("div");
+          div.className = "pv-check-item";
+          div.innerHTML = `<span class="pv-check-dot">✓</span><span></span>`;
+          div.querySelector("span:last-child").textContent = line.trim();
+          list.appendChild(div);
+        });
+      } else if (midMode === "ba") {
+        document.getElementById("pv-mid-eyebrow").textContent = "BEFORE & AFTER";
+        document.getElementById("pv-check-q").textContent = getVal("edBaTitle");
+        document.getElementById("pv-check-body").classList.add("hidden");
+        document.getElementById("pv-ba-body").classList.remove("hidden");
+        if (slotImages.before) document.getElementById("pv-before-img").src = slotImages.before.src;
+        if (slotImages.after) document.getElementById("pv-after-img").src = slotImages.after.src;
+        document.getElementById("pv-before-cap").textContent = getVal("edBeforeCap");
+        document.getElementById("pv-after-cap").textContent = getVal("edAfterCap");
+      }
+
+      const pvPoints = document.getElementById("pv-points");
+      pvPoints.innerHTML = "";
+      for (let i = 1; i <= 5; i++) {
+        const sec = document.createElement("div");
+        sec.className = "pv-point";
+        sec.innerHTML = `<div class="pv-point-num">POINT. 0${i}</div><h3 class="pv-point-title"></h3><p class="pv-point-desc"></p><img class="pv-img" alt="">`;
+        sec.querySelector(".pv-point-title").textContent = getVal(`p${i}Title`);
+        sec.querySelector(".pv-point-desc").textContent = getVal(`p${i}Desc`);
+        if (slotImages["p" + i]) sec.querySelector("img").src = slotImages["p" + i].src;
+        pvPoints.appendChild(sec);
+      }
+
+      const dBody = document.getElementById("pv-detail-body");
+      const dl = detailLayoutEl.value;
+      const makeImg = (k, cls = "pv-img") => {
+        const im = document.createElement("img");
+        im.className = cls;
+        if (slotImages[k]) im.src = slotImages[k].src;
+        return im;
+      };
+      dBody.innerHTML = "";
+      if (dl === "1+2") {
+        dBody.appendChild(makeImg("d1"));
+        const g = document.createElement("div"); g.className = "pv-detail-grid";
+        g.appendChild(makeImg("d2")); g.appendChild(makeImg("d3"));
+        dBody.appendChild(g);
+      } else if (dl === "small4") {
+        const g = document.createElement("div"); g.className = "pv-detail-grid";
+        ["d1", "d2", "d3", "d4"].forEach(k => g.appendChild(makeImg(k)));
+        dBody.appendChild(g);
+      } else {
+        getDetailSlots().forEach((k, idx) => {
+          const cls = (dl === "big3" || dl === "big2") ? "pv-img big680" : "pv-img";
+          const im = makeImg(k, cls);
+          if (idx > 0) im.style.marginTop = "10px";
+          dBody.appendChild(im);
+        });
+      }
+
+      if (slotImages.size) document.getElementById("pv-size-img").src = slotImages.size.src;
+      document.getElementById("pv-size-note").textContent = getVal("edSizeNote");
+
+      const rows = [["상품명", getVal("infoName")], ["구성", getVal("infoComp")], ["사이즈", getVal("infoSize")], ["재질", getVal("infoMat")], ["제조국", getVal("infoOrig")]];
+      document.getElementById("pv-info-table").innerHTML = rows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join("");
+    }
+    renderPreview();
+
+    // Coupang 1000x1000 Main Thumbnail Generator
+    let thumbStyleRef = null;
+    let thumbResultImg = null;
+    document.getElementById("thumb-style-input").addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        const dataUrl = r.result;
+        thumbStyleRef = { mimeType: file.type || "image/jpeg", base64: dataUrl.split(",")[1], dataUrl };
+        document.getElementById("thumb-style-preview").src = dataUrl;
+      };
+      r.readAsDataURL(file);
+    });
+
+    document.getElementById("thumb-gen-btn").addEventListener("click", async () => {
+      const apiKey = apiKeyEl.value.trim();
+      const activeSrcs = srcImages.filter(Boolean);
+      const mainTxt = document.getElementById("thumb-main-txt").value.trim() || inName.value.trim();
+      const subTxt = document.getElementById("thumb-sub-txt").value.trim();
+      const extra = document.getElementById("thumb-extra-prompt").value.trim();
+      if (!apiKey) return setStatus("thumb-status", `먼저 ${providerEl.value === "openai" ? "OpenAI" : "Gemini"} API 키를 입력해 주세요.`, "err");
+      if (activeSrcs.length === 0) return setStatus("thumb-status", "상단 제품 사진을 최소 1장 이상 올려주세요.", "err");
+      if (!mainTxt) return setStatus("thumb-status", "메인 문구(또는 상품명)를 입력해 주세요.", "err");
+
+      const btn = document.getElementById("thumb-gen-btn");
+      btn.disabled = true;
+      try {
+        setStatus("thumb-status", "1000×1000 대표 썸네일 생성 중...");
+        const refs = thumbStyleRef ? [activeSrcs[0], thumbStyleRef] : [activeSrcs[0]];
+        const prompt = `Create a high-CTR 1:1 square Coupang e-commerce main thumbnail image. Image 1 is the EXACT product—keep its shape, material, and proportions completely unchanged and prominent in the center. ${thumbStyleRef ? "Image 2 is ONLY a loose layout/typography mood inspiration—use a COMPLETELY DIFFERENT background, color scheme, and text styling so it does NOT look copied." : ""} Place bold, clean Korean headline text "${mainTxt}" near the top with strong readable outline.${subTxt ? ` Place a clean feature badge "${subTxt}" in the bottom-left corner.` : ""} Do NOT cover the product with props at the bottom corners. ${extra ? "Extra instructions: " + extra : ""}`;
+        const dataUrl = await generateSlotImage(apiKey, prompt, refs);
+        const im = new Image();
+        im.onload = () => {
+          thumbResultImg = im;
+          const resEl = document.getElementById("thumb-main-result");
+          resEl.src = dataUrl; resEl.style.display = "block";
+          document.getElementById("export-main-btn").style.display = "block";
+          document.getElementById("export-main-folder-btn").style.display = "block";
+          setStatus("thumb-status", "대표 썸네일 생성 완료!", "ok");
+        };
+        im.src = dataUrl;
+      } catch (err) {
+        setStatus("thumb-status", "오류: " + err.message, "err");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    function buildThumbCanvas() {
+      if (!thumbResultImg) return null;
+      const c = document.createElement("canvas");
+      c.width = 1000; c.height = 1000;
+      const cx = c.getContext("2d");
+      const s = Math.max(1000 / thumbResultImg.width, 1000 / thumbResultImg.height);
+      const sw = 1000 / s, sh = 1000 / s;
+      cx.drawImage(thumbResultImg, (thumbResultImg.width - sw)/2, (thumbResultImg.height - sh)/2, sw, sh, 0, 0, 1000, 1000);
+      return c;
+    }
+
+    document.getElementById("export-main-btn").addEventListener("click", () => {
+      const c = buildThumbCanvas();
+      if (!c) return;
+      const rawName = inName.value.trim() || getVal("edTitle") || "쿠팡";
+      const a = document.createElement("a");
+      a.download = `${rawName.replace(/[\\/:*?"<>|]/g, "_")} 대표썸네일.png`;
+      a.href = c.toDataURL("image/png");
+      a.click();
+    });
+
+    document.getElementById("export-main-folder-btn").addEventListener("click", async () => {
+      const c = buildThumbCanvas();
+      if (!c) return setStatus("thumb-status", "먼저 위 파란 버튼으로 대표 썸네일을 생성해 주세요!", "err");
+      if (window.self !== window.top) {
+        return setStatus("thumb-status", "지금은 Netlify 미리보기 창 안이라 폴더 선택이 막혀 있어요! 새 탭(https://calm-torte-b4f766.netlify.app/)에서 열어 눌러주세요!", "err");
+      }
+      if (!window.showDirectoryPicker) {
+        return setStatus("thumb-status", "이 브라우저에서는 폴더 선택이 지원되지 않아요. 크롬/엣지에서 이용해 주세요!", "err");
+      }
+      try {
+        const dirHandle = await window.showDirectoryPicker({ mode: "readwrite" });
+        const rawName = inName.value.trim() || getVal("edTitle") || "쿠팡";
+        const base = rawName.replace(/[\\/:*?"<>|]/g, "_");
+        const filename = `${base} 대표썸네일.png`;
+        const blob = await new Promise(res => c.toBlob(res, "image/png"));
+        const fh = await dirHandle.getFileHandle(filename, { create: true });
+        const writable = await fh.createWritable();
+        await writable.write(blob);
+        await writable.close();
+        setStatus("thumb-status", `완료! [${dirHandle.name}] 폴더에 '${filename}' 저장됐어요!`, "ok");
+      } catch (e) {
+        if (e.name === "AbortError") return;
+        setStatus("thumb-status", "폴더 저장 실패: " + e.message, "err");
+      }
+    });
+
+    function buildFullCanvas() {
+      const W = 860;
+      const slices = [];
+      const midMode = getVal("edMidMode") || "checkpoint";
+      const qLines = getVal(midMode === "ba" ? "edBaTitle" : "edCheckQ").split("\n").filter(s => s.trim());
+      const checkLines = getVal("edCheckItems").split("\n").filter(s => s.trim());
+      const calcImgH = (slot, targetW, fallbackH) => slotImages[slot] ? Math.round(slotImages[slot].height * (targetW / slotImages[slot].width)) : fallbackH;
+
+      const heroH = calcImgH("hero", W, 860);
+      const pHeights = [1,2,3,4,5].map(i => calcImgH(`p${i}`, W, 860));
+      const dPad = 24;
+      const dGap = 16;
+      const d1W = W - dPad * 2;
+      const dHalfW = (d1W - dGap) / 2, dRowH = (d1W - dGap) / 2, sizeW = 420;
+      const dl = detailLayoutEl.value;
+      const dSlots = getDetailSlots();
+      let detailSecH = 162;
+      const dBigH = {};
+      if (dl === "1+2") {
+        dBigH.d1 = calcImgH("d1", d1W, 760);
+        detailSecH += dBigH.d1 + dGap + dRowH;
+      } else if (dl === "small4") {
+        detailSecH += dRowH * 2 + dGap;
+      } else {
+        dSlots.forEach((k, idx) => {
+          dBigH[k] = (dl === "big3" || dl === "big2") ? 680 : calcImgH(k, d1W, 760);
+          detailSecH += dBigH[k] + (idx > 0 ? dGap : 0);
+        });
+      }
+      const sizeH = calcImgH("size", sizeW, 340);
+      const cpSecH = midMode === "checkpoint"
+        ? (240 + qLines.length * 56 + checkLines.length * 102)
+        : (midMode === "ba" ? (220 + qLines.length * 56 + 480) : 0);
+      const heroGap = midMode !== "none" ? 48 : 0;
+
+      let totalH = 290 + heroH + heroGap + cpSecH + pHeights.reduce((a, b) => a + 280 + b, 0) + detailSecH + (180 + sizeH) + 460;
+      const canvas = document.createElement("canvas");
+      canvas.width = W; canvas.height = totalH;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(0, 0, W, totalH);
+
+      const drawCover = (slot, x, y, w, h, radius = 0) => {
+        const im = slotImages[slot];
+        ctx.save();
+        if (radius > 0) {
+          ctx.beginPath();
+          ctx.roundRect(x, y, w, h, radius);
+          ctx.clip();
+        }
+        if (!im) {
+          ctx.fillStyle = "#F1F5F9";
+          ctx.fillRect(x, y, w, h);
+          ctx.restore();
+          return;
+        }
+        const scale = Math.max(w / im.width, h / im.height);
+        const sw = w / scale, sh = h / scale;
+        ctx.drawImage(im, (im.width - sw)/2, (im.height - sh)/2, sw, sh, x, y, w, h);
+        ctx.restore();
+      };
+
+      const tMain = themeColor;
+      const tDark = darkenHex(themeColor, 0.22);
+      const tSoft = mixWhite(themeColor, 0.94);
+      const tBorder = mixWhite(themeColor, 0.8);
+
+      const badge = getVal("edBadge");
+      ctx.font = "700 26px Pretendard, Malgun Gothic, sans-serif";
+      const bw = ctx.measureText(badge).width + 76;
+      const bGrad = ctx.createLinearGradient((W - bw)/2, 0, (W + bw)/2, 0);
+      bGrad.addColorStop(0, tDark); bGrad.addColorStop(1, tMain);
+      ctx.fillStyle = bGrad;
+      ctx.beginPath(); ctx.roundRect((W - bw)/2, 64, bw, 58, 29); ctx.fill();
+      ctx.fillStyle = "#FFFFFF"; ctx.textAlign = "center"; ctx.fillText(badge, W/2, 102);
+
+      ctx.fillStyle = "#111214"; ctx.font = "800 66px Pretendard, Malgun Gothic, sans-serif";
+      ctx.fillText(getVal("edTitle"), W/2, 206);
+      let y = 290;
+      drawCover("hero", 0, y, W, heroH); y += heroH + heroGap;
+      slices.push({ y0: 0, y1: y });
+
+      if (midMode === "checkpoint") {
+        const sy0 = y;
+        ctx.fillStyle = tSoft; ctx.fillRect(0, y, W, cpSecH);
+        ctx.fillStyle = tMain; ctx.font = "800 24px Pretendard, Malgun Gothic, sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("CHECK POINT", W/2, y + 84);
+        let qy = y + 144;
+        ctx.fillStyle = "#111214"; ctx.font = "800 44px Pretendard, Malgun Gothic, sans-serif";
+        qLines.forEach(ql => { ctx.fillText(ql, W/2, qy); qy += 56; });
+
+        const pillTxt = "이런 분들께 추천드립니다.";
+        ctx.font = "700 27px Pretendard, Malgun Gothic, sans-serif";
+        const pw = ctx.measureText(pillTxt).width + 68;
+        ctx.fillStyle = tMain;
+        ctx.beginPath(); ctx.roundRect((W - pw)/2, qy - 10, pw, 54, 27); ctx.fill();
+        ctx.fillStyle = "#FFFFFF"; ctx.fillText(pillTxt, W/2, qy + 26);
+
+        let cy = qy + 84;
+        checkLines.forEach(line => {
+          ctx.fillStyle = "#FFFFFF"; ctx.strokeStyle = tBorder; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.roundRect(30, cy, W - 60, 88, 18); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = tMain; ctx.beginPath(); ctx.arc(74, cy + 44, 17, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#FFFFFF"; ctx.font = "700 20px sans-serif"; ctx.textAlign = "center"; ctx.fillText("✓", 74, cy + 51);
+          ctx.fillStyle = "#1E293B"; ctx.font = "600 26px Pretendard, Malgun Gothic, sans-serif"; ctx.textAlign = "left";
+          ctx.fillText(line, 110, cy + 53);
+          cy += 102;
+        });
+        y += cpSecH;
+        slices.push({ y0: sy0, y1: y });
+      } else if (midMode === "ba") {
+        const sy0 = y;
+        ctx.fillStyle = tSoft; ctx.fillRect(0, y, W, cpSecH);
+        ctx.fillStyle = tMain; ctx.font = "800 24px Pretendard, Malgun Gothic, sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("BEFORE & AFTER", W/2, y + 80);
+        let qy = y + 140;
+        ctx.fillStyle = "#111214"; ctx.font = "800 44px Pretendard, Malgun Gothic, sans-serif";
+        qLines.forEach(ql => { ctx.fillText(ql, W/2, qy); qy += 56; });
+
+        const cw = (W - 76) / 2, ch = 460;
+        const bx = [30, 30 + cw + 16];
+        ["before", "after"].forEach((k, idx) => {
+          const cx = bx[idx], cy = qy + 16;
+          ctx.fillStyle = "#FFFFFF"; ctx.strokeStyle = tBorder; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.roundRect(cx, cy, cw, ch, 22); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = k === "before" ? "#64748B" : tMain;
+          ctx.beginPath(); ctx.roundRect(cx + cw/2 - 68, cy + 18, 136, 38, 19); ctx.fill();
+          ctx.fillStyle = "#FFFFFF"; ctx.font = "800 20px Pretendard, Malgun Gothic, sans-serif"; ctx.textAlign = "center";
+          ctx.fillText(k.toUpperCase(), cx + cw/2, cy + 44);
+          drawCover(k, cx + 16, cy + 70, cw - 32, cw - 32, 16);
+          ctx.fillStyle = "#1E293B"; ctx.font = "700 22px Pretendard, Malgun Gothic, sans-serif";
+          ctx.fillText(getVal(k === "before" ? "edBeforeCap" : "edAfterCap"), cx + cw/2, cy + ch - 26);
+        });
+        y += cpSecH;
+        slices.push({ y0: sy0, y1: y });
+      }
+
+      for (let i = 1; i <= 5; i++) {
+        const py0 = y;
+        ctx.fillStyle = tMain; ctx.font = "800 26px Pretendard, Malgun Gothic, sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(`POINT. 0${i}`, W/2, y + 84);
+        ctx.fillStyle = "#111214"; ctx.font = "800 54px Pretendard, Malgun Gothic, sans-serif";
+        ctx.fillText(getVal(`p${i}Title`), W/2, y + 154);
+        ctx.fillStyle = "#4B5563"; ctx.font = "400 26px Pretendard, Malgun Gothic, sans-serif";
+        getVal(`p${i}Desc`).split("\n").slice(0, 2).forEach((ln, idx) => ctx.fillText(ln, W/2, y + 206 + idx * 38));
+        y += 280;
+        drawCover(`p${i}`, 0, y, W, pHeights[i-1]); y += pHeights[i-1];
+        slices.push({ y0: py0, y1: y });
+      }
+
+      const dy0 = y;
+      ctx.fillStyle = tMain; ctx.font = "800 30px Pretendard, Malgun Gothic, sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("DETAIL", W/2, y + 92); y += 162;
+      if (dl === "1+2") {
+        drawCover("d1", dPad, y, d1W, dBigH.d1, 24); y += dBigH.d1 + dGap;
+        drawCover("d2", dPad, y, dHalfW, dRowH, 24);
+        drawCover("d3", dPad + dHalfW + dGap, y, dHalfW, dRowH, 24); y += dRowH;
+      } else if (dl === "small4") {
+        drawCover("d1", dPad, y, dHalfW, dRowH, 24);
+        drawCover("d2", dPad + dHalfW + dGap, y, dHalfW, dRowH, 24); y += dRowH + dGap;
+        drawCover("d3", dPad, y, dHalfW, dRowH, 24);
+        drawCover("d4", dPad + dHalfW + dGap, y, dHalfW, dRowH, 24); y += dRowH;
+      } else {
+        dSlots.forEach((k, idx) => {
+          if (idx > 0) y += dGap;
+          drawCover(k, dPad, y, d1W, dBigH[k], 24); y += dBigH[k];
+        });
+      }
+
+      const sy0 = y;
+      ctx.fillStyle = tMain; ctx.font = "800 30px Pretendard, Malgun Gothic, sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("SIZE", W/2, y + 92); y += 126;
+      slices.push({ y0: dy0, y1: sy0 });
+      drawCover("size", (W - sizeW)/2, y, sizeW, sizeH); y += sizeH + 34;
+      ctx.fillStyle = "#6B7280"; ctx.font = "400 20px Pretendard, Malgun Gothic, sans-serif";
+      ctx.fillText(getVal("edSizeNote"), W/2, y); y += 64;
+
+      ctx.fillStyle = "#111214"; ctx.font = "800 28px Pretendard, Malgun Gothic, sans-serif"; ctx.textAlign = "left";
+      ctx.fillText("상품정보 제공고시", 30, y + 34); y += 60;
+      [["상품명", getVal("infoName")], ["구성", getVal("infoComp")], ["사이즈", getVal("infoSize")], ["재질", getVal("infoMat")], ["제조국", getVal("infoOrig")]].forEach(([k, v], idx) => {
+        const ry = y + idx * 68;
+        ctx.fillStyle = "#F1F3F6"; ctx.fillRect(30, ry, 200, 68);
+        ctx.fillStyle = "#FFFFFF"; ctx.fillRect(230, ry, W - 260, 68);
+        ctx.strokeStyle = "#E0E4E9"; ctx.lineWidth = 1; ctx.strokeRect(30, ry, W - 60, 68);
+        ctx.fillStyle = "#374151"; ctx.font = "700 22px Pretendard, Malgun Gothic, sans-serif"; ctx.fillText(k, 50, ry + 42);
+        ctx.fillStyle = "#111214"; ctx.font = "400 22px Pretendard, Malgun Gothic, sans-serif"; ctx.fillText(v, 250, ry + 42);
+      });
+
+      slices.push({ y0: sy0, y1: totalH });
+      return { canvas, slices };
+    }
+
+    document.getElementById("export-png-btn").addEventListener("click", () => {
+      const { canvas } = buildFullCanvas();
+      const a = document.createElement("a");
+      a.download = `${(getVal("edTitle") || "쿠팡상세페이지").replace(/[\\/:*?"<>|]/g, "_")}.png`;
+      a.href = canvas.toDataURL("image/png");
+      a.click();
+      setStatus("export-status", "860px 쿠팡 통이미지(PNG) 저장 완료!", "ok");
+    });
+
+    document.getElementById("export-split-btn").addEventListener("click", async () => {
+      const { canvas, slices } = buildFullCanvas();
+      const base = (getVal("edTitle") || "쿠팡상세페이지").replace(/[\\/:*?"<>|]/g, "_");
+      for (let i = 0; i < slices.length; i++) {
+        const { y0, y1 } = slices[i];
+        const h = Math.max(1, y1 - y0);
+        const sc = document.createElement("canvas");
+        sc.width = 860; sc.height = h;
+        sc.getContext("2d").drawImage(canvas, 0, y0, 860, h, 0, 0, 860, h);
+        const a = document.createElement("a");
+        a.download = `${base} ${i}.png`;
+        a.href = sc.toDataURL("image/png");
+        a.click();
+        await new Promise(r => setTimeout(r, 180));
+      }
+      setStatus("export-status", `섹션별 분할 이미지 ${slices.length}장 저장 완료! (브라우저 여러 파일 다운로드 허용 필요 시 허용해 주세요)`, "ok");
+    });
+
+    document.getElementById("export-folder-btn").addEventListener("click", async () => {
+      if (window.self !== window.top) {
+        return setStatus("export-status", "지금은 Netlify 미리보기 창 안이라 폴더 선택이 막혀 있어요! 새 탭(https://calm-torte-b4f766.netlify.app/)에서 열어 눌러주세요!", "err");
+      }
+      if (!window.showDirectoryPicker) {
+        return setStatus("export-status", "이 브라우저/환경에서는 폴더 선택 저장이 지원되지 않아요. 크롬/엣지(Netlify 웹 주소)에서 이용해 주세요!", "err");
+      }
+      try {
+        const dirHandle = await window.showDirectoryPicker({ mode: "readwrite" });
+        setStatus("export-status", "선택한 폴더에 통이미지 + 분할 이미지 저장 중...");
+        const { canvas, slices } = buildFullCanvas();
+        const rawName = inName.value.trim() || getVal("edTitle") || "쿠팡상세페이지";
+        const base = rawName.replace(/[\\/:*?"<>|]/g, "_");
+
+        async function writePngToDir(filename, cnv) {
+          const blob = await new Promise(res => cnv.toBlob(res, "image/png"));
+          const fh = await dirHandle.getFileHandle(filename, { create: true });
+          const writable = await fh.createWritable();
+          await writable.write(blob);
+          await writable.close();
+        }
+
+        await writePngToDir(`${base}.png`, canvas);
+        for (let i = 0; i < slices.length; i++) {
+          const { y0, y1 } = slices[i];
+          const h = Math.max(1, y1 - y0);
+          const sc = document.createElement("canvas");
+          sc.width = 860; sc.height = h;
+          sc.getContext("2d").drawImage(canvas, 0, y0, 860, h, 0, 0, 860, h);
+          await writePngToDir(`${base} ${i}.png`, sc);
+        }
+        const thumbC = buildThumbCanvas();
+        if (thumbC) {
+          await writePngToDir(`${base} 대표썸네일.png`, thumbC);
+        }
+        setStatus("export-status", `완료! [${dirHandle.name}] 폴더에 '${base}.png' + 분할 ${slices.length}장${thumbC ? " + 대표썸네일" : ""} 저장됐어요!`, "ok");
+      } catch (e) {
+        if (e.name === "AbortError") return;
+        setStatus("export-status", "폴더 저장 실패: " + e.message, "err");
+      }
+    });
+  </script>
+</body>
+</html>
