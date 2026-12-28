@@ -296,6 +296,7 @@
 
           <button id="ai-generate-btn" class="btn-accent" type="button">AI로 상세페이지 전체 자동 생성하기</button>
           <button id="ai-copy-only-btn" class="btn-small" type="button" style="width:100%;margin-top:8px;padding:12px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;font-weight:700;border-radius:12px;cursor:pointer;">📝 문구(카피)만 전체 자동 생성하기</button>
+          <button id="reset-all-btn" class="btn-small" type="button" style="width:100%;margin-top:8px;padding:10px;background:#fff;color:#64748b;border:1px solid #e2e8f0;font-weight:600;border-radius:12px;cursor:pointer;">🗑️ 새 상품 초기화 (API 키 유지)</button>
           <div id="ai-status" class="status-box"></div>
         </div>
 
@@ -1349,6 +1350,54 @@ JSON 스키마:
       if (!imgPart) throw new Error("모델이 이미지를 반환하지 않았습니다.");
       return `data:${imgPart.inlineData.mimeType || "image/png"};base64,${imgPart.inlineData.data}`;
     }
+
+    document.getElementById("reset-all-btn").addEventListener("click", () => {
+      if (!confirm("API 키는 그대로 두고, 입력한 상품명·사진·결과만 초기화할까요?")) return;
+      inName.value = "";
+      inMat.value = "";
+      globalSpecEl.value = "";
+      sizeDimsEl.value = "";
+      const compTxtEl = document.getElementById("in-competitor-text");
+      if (compTxtEl) compTxtEl.value = "";
+      competitorImages.length = 0;
+      const compCnt = document.getElementById("comp-img-count");
+      if (compCnt) compCnt.textContent = "첨부된 캡처 0장";
+
+      for (let i = 0; i < 10; i++) {
+        srcImages[i] = null;
+        const box = document.getElementById(`up-box-${i}`);
+        if (box) {
+          box.querySelectorAll("img, .up-del").forEach(el => el.remove());
+          const sp = box.querySelector("span");
+          if (sp) sp.style.display = "";
+          const inp = box.querySelector("input");
+          if (inp) inp.value = "";
+        }
+      }
+      Object.keys(slotImages).forEach(k => delete slotImages[k]);
+      Object.keys(slotRefImages).forEach(k => delete slotRefImages[k]);
+      Object.keys(slotPrompts).forEach(k => delete slotPrompts[k]);
+      Object.keys(slotRefMap).forEach(k => delete slotRefMap[k]);
+      detectedColorEn = "";
+
+      document.querySelectorAll(".img-thumb").forEach(im => im.removeAttribute("src"));
+      document.querySelectorAll(".custom-mood-in").forEach(el => { el.value = ""; });
+      document.querySelectorAll('input[type="file"]').forEach(el => { el.value = ""; });
+      const clr = document.getElementById("size-clear-btn");
+      if (clr) clr.style.display = "none";
+
+      fieldMap.forEach(([id, key]) => {
+        try { localStorage.removeItem(LS_PREFIX + key); } catch {}
+        const el = document.getElementById(id);
+        if (el) el.value = DEFAULTS[key] || "";
+      });
+      ["pv-hero-img", "pv-before-img", "pv-after-img", "pv-d1-img", "pv-d2-img", "pv-d3-img", "pv-d4-img", "pv-size-img"].forEach(id => {
+        const im = document.getElementById(id);
+        if (im) im.removeAttribute("src");
+      });
+      renderPreview();
+      setStatus("ai-status", "새 상품 작업할 수 있게 싹 초기화했어요! (API 키 유지됨)", "ok");
+    });
 
     document.getElementById("ai-copy-only-btn").addEventListener("click", async () => {
       const apiKey = apiKeyEl.value.trim();
