@@ -245,13 +245,26 @@
             <div class="field"><label for="in-mat">재질 *</label><input id="in-mat" type="text" placeholder="예: ABS, 스테인리스스틸 외"></div>
           </div>
 
-          <div class="field">
-            <label for="ed-mid-mode">인트로 다음 섹션 선택</label>
-            <select id="ed-mid-mode">
-              <option value="checkpoint">선택형 체크포인트 (이런 분들께 추천드립니다)</option>
-              <option value="ba">BEFORE / AFTER 비교 2컷 (사용 전 ↔ 사용 후)</option>
-              <option value="none">없음 (바로 POINT. 01)</option>
-            </select>
+          <div class="row2">
+            <div class="field">
+              <label for="ed-mid-mode">인트로 다음 섹션 선택</label>
+              <select id="ed-mid-mode">
+                <option value="checkpoint">선택형 체크포인트 (이런 분들께 추천드립니다)</option>
+                <option value="ba">BEFORE / AFTER 비교 2컷 (사용 전 ↔ 사용 후)</option>
+                <option value="none">없음 (바로 POINT. 01)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="top-detail-layout">DETAIL 섹션 선택</label>
+              <select id="top-detail-layout">
+                <option value="1+2">기본: 큰 1 + 작은 2 (3컷)</option>
+                <option value="big3">큰 박스 3개 (3컷)</option>
+                <option value="big2">큰 박스 2개 (2컷)</option>
+                <option value="big1">큰 박스 1개 (1컷)</option>
+                <option value="small4">작은 박스 4개 2×2 (4컷)</option>
+                <option value="none">없음 (DETAIL 생략)</option>
+              </select>
+            </div>
           </div>
 
           <div class="field">
@@ -357,6 +370,7 @@
               <option value="big2">큰 박스 2개 세로 (2컷)</option>
               <option value="big1">큰 박스 1개 (1컷)</option>
               <option value="small4">작은 박스 4개 2×2 격자 (4컷)</option>
+              <option value="none">없음 (DETAIL 생략)</option>
             </select>
           </div>
           <div class="img-pick-row" data-drow="1"><img id="thumb-d1" class="img-thumb" alt=""><button class="btn-small regen-btn" type="button" data-regen="d1">디테일 1 AI 다시 뽑기</button><label class="file-label">직접 넣기<input type="file" accept="image/*" data-slot="d1"></label></div>
@@ -468,9 +482,13 @@
     let competitorImages = []; // up to 3 screenshots for copy inspiration only
     const slotImages = {}; // Image objects for hero, p1..p5, d1..d3, size
     const detailLayoutEl = document.getElementById("detail-layout");
-    detailLayoutEl.value = localStorage.getItem(KEY_STORE + "detailLayout") || "1+2";
+    const topDetailLayoutEl = document.getElementById("top-detail-layout");
+    const savedDl = localStorage.getItem(KEY_STORE + "detailLayout") || "1+2";
+    detailLayoutEl.value = savedDl;
+    if (topDetailLayoutEl) topDetailLayoutEl.value = savedDl;
     function getDetailSlots() {
       const l = detailLayoutEl.value;
+      if (l === "none") return [];
       if (l === "big1") return ["d1"];
       if (l === "big2") return ["d1", "d2"];
       if (l === "small4") return ["d1", "d2", "d3", "d4"];
@@ -484,10 +502,19 @@
     }
     syncDetailRows();
     detailLayoutEl.addEventListener("change", () => {
+      if (topDetailLayoutEl) topDetailLayoutEl.value = detailLayoutEl.value;
       localStorage.setItem(KEY_STORE + "detailLayout", detailLayoutEl.value);
       syncDetailRows();
       renderPreview();
     });
+    if (topDetailLayoutEl) {
+      topDetailLayoutEl.addEventListener("change", () => {
+        detailLayoutEl.value = topDetailLayoutEl.value;
+        localStorage.setItem(KEY_STORE + "detailLayout", detailLayoutEl.value);
+        syncDetailRows();
+        renderPreview();
+      });
+    }
 
     const slotPrompts = {
       hero: "Commercial studio product photography of this exact product standing on a clean reflective acrylic surface with subtle product reflection underneath, soft studio lighting, pure light gradient background, no text",
@@ -1151,7 +1178,7 @@ ${dimsVal ? `실제 제품 크기: "${dimsVal} ${unitVal}" (매우 중요: 모�
 1-1. [필수 준수 - 과대광고/법적 금지 표현] 아래 표현은 절대 사용 금지!
    - 어린이/유아 관련 단어 절대 금지: "어린아이", "아이들", "어린이", "유아", "아기", "키즈" 등
    - 응급/의료/효능/예방/과장 확답 절대 금지: "응급", "구급", **"알레르기", "알러지", "아토피", "예방", "진드기", "치료", "의학적"**, "완벽", "100%", "절대", "무조건", "보장", "걱정이 없습니다", "위험이 없습니다", "영구적" 등
-   - 검증되지 않은 기능성 단어 절대 금지: "UV차단", "자외선차단", "항균", "살균", "완전 방수", "친환경" 등 (상품명이나 첨부 사진에서 직접 확인되지 않은 기능 추측 금지! 단, 첨부 사진에 물방울이 맺히는 발수 테스트가 명확히 보이면 "생활 발수" 표현은 사용 가능)
+   - 검증되지 않은 기능성 단어 절대 금지: "UV차단", "자외선차단", "항균", "살균", "완전 방수", "친환경" 등 (상품명이나 첨부 사진에서 직접 확인되지 않은 기능 추측 금지! 단, 첨부 사진에 물방울이 맺히는 테스트가 명확히 보이면 "생활 방수" 표현으로 작성)
    - 확인되지 않은 사용 결과 단정 금지: 보이는 재질·형태·사용 방법·활용 공간 위주로 담백하게 작성.
 2. badge(인트로 작은 문구)는 반드시 공백 포함 **10~16자**의 자연스럽고 매력적인 문구로 작성하세요! ("아늑함 더하기"처럼 6~7자로 뚝 끊기는 어색한 표현 절대 금지! 좋은 예: "포근함을 더하는 공간", "폭신한 팔걸이 커버", "실내자전거 필수 부품", "편안한 페달링의 시작").
 3. checkQ는 반드시 "~움직이나요?", "~손상되었나요?", "~찾고 계신가요?", "~불편하셨나요?" 형태의 공감 2줄 질문(\\n 구분)으로 작성. (예: "페달을 밟을 때\\n발이 자꾸 움직이나요?")
@@ -1163,7 +1190,7 @@ ${dimsVal ? `실제 제품 크기: "${dimsVal} ${unitVal}" (매우 중요: 모�
    - "기존 부품이 낡거나 손상되어 교체가 필요한 분"
    - "실내에서도 보다 안정적인 사용감을 원하는 분"
 5. POINT. 01~05 구성 & 글자수 규칙 (매우 엄격하게 준수!):
-   - **[첨부 사진 기능 누락 절대 금지 - 매우 중요!]**: 첨부된 모든 제품 사진(0~${activeCount - 1}번)을 한 장도 빠짐없이 꼼꼼히 관찰하세요! 사진 속에 뚜렷하게 보이는 핵심 기능·구조·테스트 장면(예: **측면 수납 포켓/주머니에 리모컨·책 수납, 소파 틈새 끼움 고정, 물방울 튕기는 생활 발수, 퀄팅/누빔 마감, 미끄럼 방지 처리** 등)이 보이면 절대 빼먹지 말고 반드시 POINT. 01 ~ 05에 각각 핵심 소구점으로 넣은 뒤 refIndex로 해당 기능이 찍힌 사진 번호를 정확히 연결하세요!
+   - **[첨부 사진 기능 누락 절대 금지 - 매우 중요!]**: 첨부된 모든 제품 사진(0~${activeCount - 1}번)을 한 장도 빠짐없이 꼼꼼히 관찰하세요! 사진 속에 뚜렷하게 보이는 핵심 기능·구조·테스트 장면(예: **측면 수납 포켓/주머니에 리모컨·책 수납, 소파 틈새 끼움 고정, 물방울 튕기는 생활 방수, 퀄팅/누빔 마감, 미끄럼 방지 처리** 등)이 보이면 절대 빼먹지 말고 반드시 POINT. 01 ~ 05에 각각 핵심 소구점으로 넣은 뒤 refIndex로 해당 기능이 찍힌 사진 번호를 정확히 연결하세요!
    - **소구점 순서(구매 핵심 우선순위)**:
      · POINT. 01: 소비자가 이 제품을 사는 **가장 핵심적인 본질·기능·보호/차별화 강점** (예: 팔걸이 오염/스크래치 보호, 핵심 사용 기능 등)
      · POINT. 02: **소재·질감·촉감** (첨부 사진에 원단/재질 사진이 있으면 반드시 여기서 원단·재질·촉감 강조! 예: "포근한 플러시 소재", "폭신한 EVA 소재")
@@ -1172,7 +1199,7 @@ ${dimsVal ? `실제 제품 크기: "${dimsVal} ${unitVal}" (매우 중요: 모�
      · POINT. 05: **간편한 설치/착용법 또는 손쉬운 세탁·관리** ("간편한 설치", "쉬운 사용법", "세탁"은 절대 01~03번에 넣지 말고 반드시 04~05번에만 배치!)
    - **5개 주제 절대 중복 금지**: POINT. 01~05는 서로 다른 5가지 강점이어야 하며, 같은 내용이나 비슷한 장면이 겹치면 절대 안 됩니다.
    - **단일 색상 요청 시 색상 소구점 금지**: 판매자 공통 요청에 특정 단일 색상(예: 아이보리, 블루)이 적혀 있으면 "다양한 색상", "여러 컬러 선택" 같은 소구점을 절대 만들지 마세요!
-   - **대제목(title)**: 반드시 깔끔한 명사형으로만 5~11자 작성! ("쉽게 세탁 가능", "간편하게 설치 가능"처럼 '~가능'이나 부사로 어색하게 끝나는 표현 절대 금지 -> 반드시 **"손쉬운 세탁", "간편한 설치", "넉넉한 포켓 수납", "생활 발수 원단", "우수한 내구성", "포근한 플러시 소재"**처럼 자연스러운 명사구로만 작성!)
+   - **대제목(title)**: 반드시 깔끔한 명사형으로만 5~11자 작성! ("쉽게 세탁 가능", "간편하게 설치 가능"처럼 '~가능'이나 부사로 어색하게 끝나는 표현 절대 금지 -> 반드시 **"손쉬운 세탁", "간편한 설치", "넉넉한 포켓 수납", "생활 방수 원단", "우수한 내구성", "포근한 플러시 소재"**처럼 자연스러운 명사구로만 작성!)
    - **설명(desc) 글자수 & 문체 절대 규칙**: 반드시 2줄(\\n 구분)로 작성하되 **첫째 줄 공백 포함 20~26자, 둘째 줄 공백 포함 22~28자**가 되게 꽉 채워 작성! (20자 미만 절대 금지!) 앞뒤 단어가 자연스럽게 이어져야 하며, **5개 포인트 어미가 전부 "~줍니다"로 도배되지 않게** '~할 수 있습니다', '~보관할 수 있습니다', '~느낄 수 있습니다', '~더해줍니다', '~방지해줍니다' 등을 골고루 섞어 쓰세요! (같은 어미 3개 이상 중복 금지!)
    [반드시 지켜야 할 좋은 desc 예시 - 글자수와 어미를 정확히 이 수준으로 맞추세요]
    "도톰하게 표현된 꽈배기 짜임 디자인으로\\n밋밋한 소파에 감각적인 입체감을 더해줍니다."
@@ -1288,7 +1315,7 @@ JSON 스키마:
         if (!needsFix || providerEl.value !== "openai") break;
         try {
           const cleanKey = apiKey.replace(/[^\x21-\x7E]/g, "");
-          const fixPrompt = `아래 쿠팡 상세페이지 배지(badge)와 포인트 5개(points)를 소비자 맞춤 문체와 글자수 규칙에 맞게 다듬어 주세요.\n규칙:\n0. badge: 반드시 공백 포함 10~16자의 제품 맞춤형 자연스러운 문구 (예: "포근함을 더하는 공간", "폭신한 팔걸이 커버", 뚝 끊기는 짧은 표현 금지!)\n1. title: 반드시 깔끔한 명사구로만 5~11자 작성 ("쉽게 세탁 가능", "설치 가능"처럼 '~가능'이나 '쉽게~' 절대 금지 -> "손쉬운 세탁", "간편한 설치", "넉넉한 포켓 수납", "생활 발수 원단", "우수한 내구성")\n2. desc: 절대 짧게 쓰지 말고 반드시 2줄(\\n 구분), 첫째 줄 공백 포함 20~26자, 둘째 줄 공백 포함 22~28자 유지 (20자 미만 절대 금지!)\n3. 반드시 맞출 길이와 어미 예시 (21자 / 24자): "도톰하게 표현된 꽈배기 짜임 디자인으로\\n밋밋한 소파에 감각적인 입체감을 더해줍니다."\n4. 어미 다양화 (매우 중요!): 5개 포인트가 전부 "~줍니다"로 끝나지 않게 반드시 '~할 수 있습니다', '~보관할 수 있습니다', '~느낄 수 있습니다', '~사용할 수 있습니다', '~더해줍니다'를 골고루 섞어 쓰세요! ("장착합니다"->"장착할 수 있습니다", "위험이 없습니다"->"방지해줍니다", "돕습니다"->"도와줍니다")\n5. 금지어(적합한, 다목적, 최적의, 탁월한, 효과적, 효율적, 완벽히, 극대화, 알레르기, 알러지, 아토피, 예방, 항균, 살균, 진드기, 치료, 마모, 미관, 소각, 확답/과장, 유아/어린이) 절대 금지 -> "어울리는", "오염", "스크래치", "얼룩", "관리" 등 쉬운 말로 대체\n6. JSON만 반환: {"badge": "...", "points": [{"title": "...", "desc": "..."}, ...]}\n\n현재 데이터:\n${JSON.stringify({ badge: plan?.badge || "", points: pts })}`;
+          const fixPrompt = `아래 쿠팡 상세페이지 배지(badge)와 포인트 5개(points)를 소비자 맞춤 문체와 글자수 규칙에 맞게 다듬어 주세요.\n규칙:\n0. badge: 반드시 공백 포함 10~16자의 제품 맞춤형 자연스러운 문구 (예: "포근함을 더하는 공간", "폭신한 팔걸이 커버", 뚝 끊기는 짧은 표현 금지!)\n1. title: 반드시 깔끔한 명사구로만 5~11자 작성 ("쉽게 세탁 가능", "설치 가능"처럼 '~가능'이나 '쉽게~' 절대 금지 -> "손쉬운 세탁", "간편한 설치", "넉넉한 포켓 수납", "생활 방수 원단", "우수한 내구성")\n2. desc: 절대 짧게 쓰지 말고 반드시 2줄(\\n 구분), 첫째 줄 공백 포함 20~26자, 둘째 줄 공백 포함 22~28자 유지 (20자 미만 절대 금지!)\n3. 반드시 맞출 길이와 어미 예시 (21자 / 24자): "도톰하게 표현된 꽈배기 짜임 디자인으로\\n밋밋한 소파에 감각적인 입체감을 더해줍니다."\n4. 어미 다양화 (매우 중요!): 5개 포인트가 전부 "~줍니다"로 끝나지 않게 반드시 '~할 수 있습니다', '~보관할 수 있습니다', '~느낄 수 있습니다', '~사용할 수 있습니다', '~더해줍니다'를 골고루 섞어 쓰세요! ("장착합니다"->"장착할 수 있습니다", "위험이 없습니다"->"방지해줍니다", "돕습니다"->"도와줍니다")\n5. 금지어(적합한, 다목적, 최적의, 탁월한, 효과적, 효율적, 완벽히, 극대화, 알레르기, 알러지, 아토피, 예방, 항균, 살균, 진드기, 치료, 마모, 미관, 소각, 확답/과장, 유아/어린이) 절대 금지 -> "어울리는", "오염", "스크래치", "얼룩", "관리" 등 쉬운 말로 대체\n6. JSON만 반환: {"badge": "...", "points": [{"title": "...", "desc": "..."}, ...]}\n\n현재 데이터:\n${JSON.stringify({ badge: plan?.badge || "", points: pts })}`;
           const res = await fetch("https://api.openai.com/v1/chat/completions", {
             method: "POST",
             headers: { "Content-Type": "application/json", "Authorization": `Bearer ${cleanKey}` },
@@ -1600,7 +1627,11 @@ JSON 스키마:
         return im;
       };
       dBody.innerHTML = "";
-      if (dl === "1+2") {
+      const detailWrap = document.querySelector(".pv-detail");
+      if (detailWrap) detailWrap.style.display = dl === "none" ? "none" : "";
+      if (dl === "none") {
+        // skip detail rendering
+      } else if (dl === "1+2") {
         dBody.appendChild(makeImg("d1"));
         const g = document.createElement("div"); g.className = "pv-detail-grid";
         g.appendChild(makeImg("d2")); g.appendChild(makeImg("d3"));
@@ -1738,9 +1769,11 @@ JSON 스키마:
       const dHalfW = (d1W - dGap) / 2, dRowH = (d1W - dGap) / 2, sizeW = 420;
       const dl = detailLayoutEl.value;
       const dSlots = getDetailSlots();
-      let detailSecH = 162;
+      let detailSecH = dl === "none" ? 0 : 162;
       const dBigH = {};
-      if (dl === "1+2") {
+      if (dl === "none") {
+        // no detail height
+      } else if (dl === "1+2") {
         dBigH.d1 = calcImgH("d1", d1W, 760);
         detailSecH += dBigH.d1 + dGap + dRowH;
       } else if (dl === "small4") {
@@ -1872,29 +1905,31 @@ JSON 스키마:
         slices.push({ y0: py0, y1: y });
       }
 
-      const dy0 = y;
-      ctx.fillStyle = tMain; ctx.font = "800 30px Pretendard, Malgun Gothic, sans-serif"; ctx.textAlign = "center";
-      ctx.fillText("DETAIL", W/2, y + 92); y += 162;
-      if (dl === "1+2") {
-        drawCover("d1", dPad, y, d1W, dBigH.d1, 24); y += dBigH.d1 + dGap;
-        drawCover("d2", dPad, y, dHalfW, dRowH, 24);
-        drawCover("d3", dPad + dHalfW + dGap, y, dHalfW, dRowH, 24); y += dRowH;
-      } else if (dl === "small4") {
-        drawCover("d1", dPad, y, dHalfW, dRowH, 24);
-        drawCover("d2", dPad + dHalfW + dGap, y, dHalfW, dRowH, 24); y += dRowH + dGap;
-        drawCover("d3", dPad, y, dHalfW, dRowH, 24);
-        drawCover("d4", dPad + dHalfW + dGap, y, dHalfW, dRowH, 24); y += dRowH;
-      } else {
-        dSlots.forEach((k, idx) => {
-          if (idx > 0) y += dGap;
-          drawCover(k, dPad, y, d1W, dBigH[k], 24); y += dBigH[k];
-        });
+      if (dl !== "none") {
+        const dy0 = y;
+        ctx.fillStyle = tMain; ctx.font = "800 30px Pretendard, Malgun Gothic, sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("DETAIL", W/2, y + 92); y += 162;
+        if (dl === "1+2") {
+          drawCover("d1", dPad, y, d1W, dBigH.d1, 24); y += dBigH.d1 + dGap;
+          drawCover("d2", dPad, y, dHalfW, dRowH, 24);
+          drawCover("d3", dPad + dHalfW + dGap, y, dHalfW, dRowH, 24); y += dRowH;
+        } else if (dl === "small4") {
+          drawCover("d1", dPad, y, dHalfW, dRowH, 24);
+          drawCover("d2", dPad + dHalfW + dGap, y, dHalfW, dRowH, 24); y += dRowH + dGap;
+          drawCover("d3", dPad, y, dHalfW, dRowH, 24);
+          drawCover("d4", dPad + dHalfW + dGap, y, dHalfW, dRowH, 24); y += dRowH;
+        } else {
+          dSlots.forEach((k, idx) => {
+            if (idx > 0) y += dGap;
+            drawCover(k, dPad, y, d1W, dBigH[k], 24); y += dBigH[k];
+          });
+        }
+        slices.push({ y0: dy0, y1: y });
       }
 
       const sy0 = y;
       ctx.fillStyle = tMain; ctx.font = "800 30px Pretendard, Malgun Gothic, sans-serif"; ctx.textAlign = "center";
       ctx.fillText("SIZE", W/2, y + 92); y += 126;
-      slices.push({ y0: dy0, y1: sy0 });
       drawCover("size", (W - sizeW)/2, y, sizeW, sizeH); y += sizeH + 34;
       ctx.fillStyle = "#6B7280"; ctx.font = "400 20px Pretendard, Malgun Gothic, sans-serif";
       ctx.fillText(getVal("edSizeNote"), W/2, y); y += 64;
