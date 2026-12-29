@@ -241,7 +241,7 @@
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
             <h2 class="section-title" style="margin:0;">1. 상품 정보 · 사진 올리기</h2>
-            <label class="file-label" style="margin:0;padding:6px 12px;font-size:12px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:8px;font-weight:700;cursor:pointer;">📂 수정용 파일 불러오기<input id="load-project-input" type="file" accept=".json,application/json" style="display:none;"></label>
+            <label class="file-label" style="margin:0;padding:6px 12px;font-size:12px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:8px;font-weight:700;cursor:pointer;">📂 수정용 불러오기<input id="load-project-input" type="file" accept=".json,application/json" style="display:none;"></label>
           </div>
           <div class="row2">
             <div class="field"><label for="in-name">상품명 *</label><input id="in-name" type="text" placeholder="예: 무선 전동 드라이버"></div>
@@ -429,9 +429,13 @@
         </div>
 
         <div class="card">
-          <button id="export-png-btn" class="btn-primary" type="button">쿠팡 통이미지(PNG) 저장하기</button>
-          <button id="export-split-btn" class="btn-small" type="button" style="width:100%;margin-top:8px;padding:12px;background:var(--key);color:#fff;">섹션별 분할 이미지(PNG 여러 장) 저장하기</button>
-          <button id="export-folder-btn" class="btn-small" type="button" style="width:100%;margin-top:8px;padding:12px;background:#16a34a;color:#fff;font-weight:700;">📁 저장 폴더 골라서 한 번에 저장 (통이미지+분할 전부)</button>
+          <button id="export-folder-btn" class="btn-small" type="button" style="width:100%;padding:13px;background:#16a34a;color:#fff;font-weight:800;font-size:14px;border-radius:12px;">📁 전체 저장 (상품명 폴더 + 원본 + 분할컷 + 수정용)</button>
+          <button id="export-overwrite-btn" class="btn-small" type="button" style="width:100%;margin-top:8px;padding:13px;background:#2563eb;color:#fff;font-weight:800;font-size:14px;border-radius:12px;">🔄 수정본 바로 저장 (새 폴더 X · 수정본 원본 + 분할컷 + 수정용)</button>
+          <div style="display:flex;gap:6px;margin-top:10px;">
+            <button id="export-png-btn" class="btn-small" type="button" style="flex:1;padding:8px;background:#f8fafc;color:#475569;border:1px solid #cbd5e1;font-size:11px;">원본 1장만</button>
+            <button id="export-split-btn" class="btn-small" type="button" style="flex:1;padding:8px;background:#f8fafc;color:#475569;border:1px solid #cbd5e1;font-size:11px;">분할컷만</button>
+            <button id="save-project-btn" class="btn-small" type="button" style="flex:1;padding:8px;background:#f8fafc;color:#475569;border:1px solid #cbd5e1;font-size:11px;">수정용(.json)만</button>
+          </div>
           <div id="export-status" class="status-box"></div>
         </div>
 
@@ -2176,6 +2180,38 @@ JSON 스키마:
       renderPreview();
     }
 
+    function downloadProjectJson() {
+      const base = (inName.value.trim() || getVal("edTitle") || "쿠팡상세페이지").replace(/[\\/:*?"<>|]/g, "_");
+      const blob = new Blob([JSON.stringify(buildProjectData())], { type: "application/json" });
+      const ja = document.createElement("a");
+      ja.download = `${base}_수정용.json`;
+      ja.href = URL.createObjectURL(blob);
+      document.body.appendChild(ja);
+      ja.click();
+      ja.remove();
+      setTimeout(() => URL.revokeObjectURL(ja.href), 2000);
+      return `${base}_수정용.json`;
+    }
+
+    document.getElementById("save-project-btn").addEventListener("click", async () => {
+      try {
+        const base = (inName.value.trim() || getVal("edTitle") || "쿠팡상세페이지").replace(/[\\/:*?"<>|]/g, "_");
+        if (window.self === window.top && window.showDirectoryPicker) {
+          const dir = await window.showDirectoryPicker({ mode: "readwrite" });
+          const fh = await dir.getFileHandle(`${base}_수정용.json`, { create: true });
+          const w = await fh.createWritable();
+          await w.write(new Blob([JSON.stringify(buildProjectData())], { type: "application/json" }));
+          await w.close();
+          return setStatus("export-status", `💾 [${dir.name}] 폴더에 '${base}_수정용.json' 저장 완료!`, "ok");
+        }
+        const fname = downloadProjectJson();
+        setStatus("export-status", `💾 '${fname}' 저장 완료!`, "ok");
+      } catch (err) {
+        if (err.name === "AbortError") return;
+        setStatus("export-status", "수정용 저장 실패: " + err.message, "err");
+      }
+    });
+
     document.getElementById("load-project-input").addEventListener("change", async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
@@ -2192,47 +2228,74 @@ JSON 스키마:
     });
 
     document.getElementById("export-png-btn").addEventListener("click", async () => {
-      const { canvas } = await buildFullCanvas();
-      const base = (inName.value.trim() || getVal("edTitle") || "쿠팡상세페이지").replace(/[\\/:*?"<>|]/g, "_");
-      const a = document.createElement("a");
-      a.download = `${base}.png`;
-      a.href = canvas.toDataURL("image/png");
-      a.click();
-      setTimeout(() => {
-        const blob = new Blob([JSON.stringify(buildProjectData())], { type: "application/json" });
-        const ja = document.createElement("a");
-        ja.download = `${base}_수정용.json`;
-        ja.href = URL.createObjectURL(blob);
-        ja.click();
-        setTimeout(() => URL.revokeObjectURL(ja.href), 2000);
-      }, 220);
-      setStatus("export-status", `860px 통이미지(${base}.png) + 수정용 파일(${base}_수정용.json) 저장 완료!`, "ok");
+      try {
+        const { canvas } = await buildFullCanvas();
+        const base = (inName.value.trim() || getVal("edTitle") || "쿠팡상세페이지").replace(/[\\/:*?"<>|]/g, "_");
+        if (window.self === window.top && window.showDirectoryPicker) {
+          const dir = await window.showDirectoryPicker({ mode: "readwrite" });
+          const blob = await new Promise(res => canvas.toBlob(res, "image/png"));
+          const fh = await dir.getFileHandle(`${base}.png`, { create: true });
+          const w = await fh.createWritable();
+          await w.write(blob);
+          await w.close();
+          return setStatus("export-status", `[${dir.name}] 폴더에 '${base}.png' 원본 1장 저장 완료!`, "ok");
+        }
+        const a = document.createElement("a");
+        a.download = `${base}.png`;
+        a.href = canvas.toDataURL("image/png");
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setStatus("export-status", `860px 원본(${base}.png) 저장 완료!`, "ok");
+      } catch (err) {
+        if (err.name !== "AbortError") setStatus("export-status", "원본 저장 실패: " + err.message, "err");
+      }
     });
 
     document.getElementById("export-split-btn").addEventListener("click", async () => {
-      const { canvas, slices } = await buildFullCanvas();
-      const base = (getVal("edTitle") || "쿠팡상세페이지").replace(/[\\/:*?"<>|]/g, "_");
-      for (let i = 0; i < slices.length; i++) {
-        const { y0, y1 } = slices[i];
-        const h = Math.max(1, y1 - y0);
-        const sc = document.createElement("canvas");
-        sc.width = 860; sc.height = h;
-        sc.getContext("2d").drawImage(canvas, 0, y0, 860, h, 0, 0, 860, h);
-        const a = document.createElement("a");
-        a.download = `${base} ${i}.png`;
-        a.href = sc.toDataURL("image/png");
-        a.click();
-        await new Promise(r => setTimeout(r, 180));
+      try {
+        const { canvas, slices } = await buildFullCanvas();
+        const base = (inName.value.trim() || getVal("edTitle") || "쿠팡상세페이지").replace(/[\\/:*?"<>|]/g, "_");
+        if (window.self === window.top && window.showDirectoryPicker) {
+          const dir = await window.showDirectoryPicker({ mode: "readwrite" });
+          for (let i = 0; i < slices.length; i++) {
+            const { y0, y1 } = slices[i];
+            const h = Math.max(1, y1 - y0);
+            const sc = document.createElement("canvas");
+            sc.width = 860; sc.height = h;
+            sc.getContext("2d").drawImage(canvas, 0, y0, 860, h, 0, 0, 860, h);
+            const blob = await new Promise(res => sc.toBlob(res, "image/png"));
+            const fh = await dir.getFileHandle(`${base} ${i}.png`, { create: true });
+            const w = await fh.createWritable();
+            await w.write(blob);
+            await w.close();
+          }
+          return setStatus("export-status", `[${dir.name}] 폴더에 분할컷 ${slices.length}장 저장 완료!`, "ok");
+        }
+        for (let i = 0; i < slices.length; i++) {
+          const { y0, y1 } = slices[i];
+          const h = Math.max(1, y1 - y0);
+          const sc = document.createElement("canvas");
+          sc.width = 860; sc.height = h;
+          sc.getContext("2d").drawImage(canvas, 0, y0, 860, h, 0, 0, 860, h);
+          const a = document.createElement("a");
+          a.download = `${base} ${i}.png`;
+          a.href = sc.toDataURL("image/png");
+          a.click();
+          await new Promise(r => setTimeout(r, 180));
+        }
+        setStatus("export-status", `섹션별 분할 이미지 ${slices.length}장 저장 완료!`, "ok");
+      } catch (err) {
+        if (err.name !== "AbortError") setStatus("export-status", "분할컷 저장 실패: " + err.message, "err");
       }
-      setStatus("export-status", `섹션별 분할 이미지 ${slices.length}장 저장 완료! (브라우저 여러 파일 다운로드 허용 필요 시 허용해 주세요)`, "ok");
     });
 
-    document.getElementById("export-folder-btn").addEventListener("click", async () => {
+    async function saveAllToFolder(createSubfolder) {
       if (window.self !== window.top) {
-        return setStatus("export-status", "지금은 Netlify 미리보기 창 안이라 폴더 선택이 막혀 있어요! 새 탭(https://calm-torte-b4f766.netlify.app/)에서 열어 눌러주세요!", "err");
+        return setStatus("export-status", "미리보기 창 안에서는 폴더 선택이 막혀 있어요! 새 탭에서 열어 눌러주세요!", "err");
       }
       if (!window.showDirectoryPicker) {
-        return setStatus("export-status", "이 브라우저/환경에서는 폴더 선택 저장이 지원되지 않아요. 크롬/엣지(Netlify 웹 주소)에서 이용해 주세요!", "err");
+        return setStatus("export-status", "이 브라우저에서는 폴더 선택 저장이 지원되지 않아요. 크롬/엣지에서 이용해 주세요!", "err");
       }
       try {
         const dirHandle = await window.showDirectoryPicker({ mode: "readwrite" });
@@ -2240,8 +2303,9 @@ JSON 스키마:
         const { canvas, slices } = await buildFullCanvas();
         const rawName = inName.value.trim() || getVal("edTitle") || "쿠팡상세페이지";
         const base = rawName.replace(/[\\/:*?"<>|]/g, "_");
-        const targetDir = (dirHandle.name === base) ? dirHandle : await dirHandle.getDirectoryHandle(base, { create: true });
-        const savedPathLabel = (dirHandle.name === base) ? dirHandle.name : `${dirHandle.name}/${base}`;
+        const useSub = createSubfolder && dirHandle.name !== base;
+        const targetDir = useSub ? await dirHandle.getDirectoryHandle(base, { create: true }) : dirHandle;
+        const savedPathLabel = useSub ? `${dirHandle.name}/${base}` : dirHandle.name;
 
         async function writePngToDir(filename, cnv) {
           const blob = await new Promise(res => cnv.toBlob(res, "image/png"));
@@ -2273,7 +2337,10 @@ JSON 스키마:
         if (e.name === "AbortError") return;
         setStatus("export-status", "폴더 저장 실패: " + e.message, "err");
       }
-    });
+    }
+
+    document.getElementById("export-folder-btn").addEventListener("click", () => saveAllToFolder(true));
+    document.getElementById("export-overwrite-btn").addEventListener("click", () => saveAllToFolder(false));
   </script>
 </body>
 </html>
