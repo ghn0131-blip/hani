@@ -255,6 +255,21 @@
               </select>
             </div>
             <div class="field">
+              <label for="top-point-count">포인트 개수 (POINT)</label>
+              <select id="top-point-count">
+                <option value="1">1개 (POINT. 01)</option>
+                <option value="2">2개 (POINT. 01 ~ 02)</option>
+                <option value="3">3개 (POINT. 01 ~ 03)</option>
+                <option value="4">4개 (POINT. 01 ~ 04)</option>
+                <option value="5" selected>5개 (POINT. 01 ~ 05 · 기본)</option>
+                <option value="6">6개 (POINT. 01 ~ 06)</option>
+                <option value="7">7개 (POINT. 01 ~ 07)</option>
+                <option value="8">8개 (POINT. 01 ~ 08)</option>
+                <option value="9">9개 (POINT. 01 ~ 09)</option>
+                <option value="10">10개 (POINT. 01 ~ 10)</option>
+              </select>
+            </div>
+            <div class="field">
               <label for="top-detail-layout">DETAIL 섹션 선택</label>
               <select id="top-detail-layout">
                 <option value="1+2">기본: 큰 1 + 작은 2 (3컷)</option>
@@ -502,6 +517,26 @@
       });
     }
     syncDetailRows();
+    const topPointCountEl = document.getElementById("top-point-count");
+    const savedPointCount = localStorage.getItem(KEY_STORE + "pointCount") || "5";
+    if (topPointCountEl) topPointCountEl.value = savedPointCount;
+    function pad2(n) { return String(n).padStart(2, "0"); }
+    function getPointCount() { return Math.max(1, Math.min(10, Number(topPointCountEl?.value || 5) || 5)); }
+    function syncPointRows() {
+      const cnt = getPointCount();
+      const titleEl = document.querySelector("#points-editor .section-title");
+      if (titleEl) titleEl.textContent = cnt === 1 ? "POINT. 01 (소구점 대제목)" : `POINT. 01 ~ ${pad2(cnt)} (소구점 대제목)`;
+      document.querySelectorAll("#points-editor .slot-card").forEach(el => {
+        el.style.display = Number(el.dataset.pcard) <= cnt ? "" : "none";
+      });
+    }
+    if (topPointCountEl) {
+      topPointCountEl.addEventListener("change", () => {
+        localStorage.setItem(KEY_STORE + "pointCount", topPointCountEl.value);
+        syncPointRows();
+        renderPreview();
+      });
+    }
     detailLayoutEl.addEventListener("change", () => {
       if (topDetailLayoutEl) topDetailLayoutEl.value = detailLayoutEl.value;
       localStorage.setItem(KEY_STORE + "detailLayout", detailLayoutEl.value);
@@ -546,6 +581,11 @@
       p3Title: "깔끔한 디자인", p3Desc: "어디에 두어도 잘 어울리는 완성도와\n디테일한 마감 처리를 강조합니다.",
       p4Title: "안정적인 성능", p4Desc: "오래 사용해도 변함없는 안정감으로\n만족스러운 사용 경험을 제공합니다.",
       p5Title: "다양한 활용도", p5Desc: "일상 속 여러 상황에서 두루 활용하기 좋아\n실용성이 뛰어난 제품입니다.",
+      p6Title: "간편한 설치 방법", p6Desc: "별도 복잡한 과정 없이 순서대로 따라 하면\n누구나 손쉽게 바로 장착할 수 있습니다.",
+      p7Title: "실속 있는 구성품", p7Desc: "필요한 기본 구성이 한 세트로 담겨 있어\n구매 후 바로 현장에서 활용할 수 있습니다.",
+      p8Title: "깔끔한 마감 처리", p8Desc: "세부 마감까지 꼼꼼하게 정돈되어 있어\n사용 중 불편함 없이 오래 쓸 수 있습니다.",
+      p9Title: "안정적인 사용감", p9Desc: "흔들림 없이 단단하게 자리를 잡아주어\n일상과 작업 모두에서 편하게 쓸 수 있습니다.",
+      p10Title: "실용적인 활용성", p10Desc: "다양한 공간과 상황에 두루 잘 어울려\n필요할 때마다 꺼내 쓰기 좋습니다.",
       edSizeNote: "측정 방법에 따라 +-1~2cm 정도의 오차가 발생할 수 있습니다.",
       infoName: "", infoComp: "상세페이지 참조", infoSize: "상세페이지 참조", infoMat: "", infoOrig: "중국 OEM"
     };
@@ -643,11 +683,12 @@
     });
 
     const pointsEditor = document.getElementById("points-editor");
-    for (let i = 1; i <= 5; i++) {
+    for (let i = 1; i <= 10; i++) {
       const card = document.createElement("div");
       card.className = "slot-card";
+      card.dataset.pcard = String(i);
       card.innerHTML = `
-        <div class="slot-head"><strong>POINT. 0${i}</strong><div style="display:flex;gap:5px;align-items:center;"><button type="button" class="btn-small regen-desc-btn" data-desc-idx="${i}" style="padding:3px 8px;font-size:11px;background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0;border-radius:6px;cursor:pointer;">✏️ 제목에 맞춰 설명만</button><button type="button" class="btn-small regen-copy-btn" data-copy-idx="${i}" style="padding:3px 8px;font-size:11px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:6px;cursor:pointer;">🔄 문구만 새로 뽑기</button><span class="fold-arrow">▼</span></div></div>
+        <div class="slot-head"><strong>POINT. ${pad2(i)}</strong><div style="display:flex;gap:5px;align-items:center;"><button type="button" class="btn-small regen-desc-btn" data-desc-idx="${i}" style="padding:3px 8px;font-size:11px;background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0;border-radius:6px;cursor:pointer;">✏️ 제목에 맞춰 설명만</button><button type="button" class="btn-small regen-copy-btn" data-copy-idx="${i}" style="padding:3px 8px;font-size:11px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:6px;cursor:pointer;">🔄 문구만 새로 뽑기</button><span class="fold-arrow">▼</span></div></div>
         <div class="field"><label>대제목</label><input type="text" id="ed-p${i}-title"></div>
         <div class="field"><label>설명 (2줄)</label><textarea id="ed-p${i}-desc"></textarea></div>
         <div class="img-pick-row">
@@ -667,6 +708,7 @@
         card.classList.toggle("collapsed");
       });
     }
+    syncPointRows();
 
     document.querySelectorAll(".regen-desc-btn").forEach(btn => {
       btn.addEventListener("click", async e => {
@@ -695,13 +737,7 @@
             if (!res.ok) throw new Error(j.error?.message || "설명 생성 오류");
             out = JSON.parse(j.choices?.[0]?.message?.content || "{}");
           } else {
-            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json" } })
-            });
-            const j = await res.json();
-            if (!res.ok) throw new Error(j.error?.message || "설명 생성 오류");
+            const j = await fetchGeminiTextWithFallback(apiKey, { contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json" } });
             out = JSON.parse(j.candidates?.[0]?.content?.parts?.[0]?.text || "{}");
           }
           if (out.desc) {
@@ -727,7 +763,7 @@
         if (!apiKey) return setStatus("ai-status", `먼저 ${providerEl.value === "openai" ? "OpenAI" : "Gemini"} API 키를 입력해 주세요.`, "err");
         const productName = inName.value.trim() || getVal("edTitle") || "상품";
         const material = inMat.value.trim() || getVal("infoMat") || "상세페이지 참조";
-        const others = [1,2,3,4,5].filter(n => n !== idx).map(n => `POINT.0${n}: ${getVal("p" + n + "Title")}`).join(", ");
+        const others = Array.from({ length: getPointCount() }, (_, k) => k + 1).filter(n => n !== idx).map(n => `POINT.${pad2(n)}: ${getVal("p" + n + "Title")}`).join(", ");
         const curTitle = getVal(`p${idx}Title`);
         const prompt = `상품명: "${productName}", 재질: "${material}"\n현재 다른 포인트들(${others}) 및 기존 제목("${curTitle}")과 절대 겹치지 않는 새로운 쿠팡 상세페이지 소구점 1개만 작성해 주세요.\n규칙:\n- title: 깔끔한 명사구 5~11자 ('~가능' 금지)\n- desc: 절대 짧게 쓰지 말고 반드시 2줄(\\n 구분), 첫째 줄 공백 포함 20~26자, 둘째 줄 공백 포함 22~28자 유지 (20자 미만 절대 금지!)\n- 반드시 맞출 실제 길이 예시 (첫째 줄 21자 / 둘째 줄 24자):\n  "도톰하게 표현된 꽈배기 짜임 디자인으로\\n밋밋한 소파에 감각적인 입체감을 더해줍니다."\n- 어미: "~할 수 있습니다", "~방지해줍니다", "~도와줍니다", "~더해줍니다" (확답/과장 금지)\n- 금지어(적합한, 다목적, 최적의, 탁월한, 효과적, 효율적, 완벽히, 극대화, 알레르기, 알러지, 아토피, 예방, 항균, 살균, 진드기, 치료, 마모, 미관, 소각, 유아, 어린이) 절대 금지 -> 자연스러운 한국어("어울리는", "편하게 쓰는", "오염", "스크래치", "얼룩") 사용\n- JSON만 반환: {"title": "...", "desc": "..."}`;
         btn.disabled = true;
@@ -746,13 +782,7 @@
             if (!res.ok) throw new Error(j.error?.message || "문구 생성 오류");
             out = JSON.parse(j.choices?.[0]?.message?.content || "{}");
           } else {
-            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json" } })
-            });
-            const j = await res.json();
-            if (!res.ok) throw new Error(j.error?.message || "문구 생성 오류");
+            const j = await fetchGeminiTextWithFallback(apiKey, { contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json" } });
             out = JSON.parse(j.candidates?.[0]?.content?.parts?.[0]?.text || "{}");
           }
           if (out.title) {
@@ -904,7 +934,7 @@
       ["ed-info-name", "infoName"], ["ed-info-comp", "infoComp"],
       ["ed-info-size", "infoSize"], ["ed-info-mat", "infoMat"], ["ed-info-orig", "infoOrig"]
     ];
-    for (let i = 1; i <= 5; i++) {
+    for (let i = 1; i <= 10; i++) {
       fieldMap.push([`ed-p${i}-title`, `p${i}Title`]);
       fieldMap.push([`ed-p${i}-desc`, `p${i}Desc`]);
     }
@@ -1158,6 +1188,10 @@
     }
 
     function buildCopyInstruction(productName, material, activeCount = 1) {
+      const pCount = getPointCount();
+      const pRange = pCount === 1 ? "POINT. 01" : `POINT. 01~${pad2(pCount)}`;
+      const pKeys = Array.from({ length: pCount }, (_, i) => `"p${i + 1}": "..."`).join(", ");
+      const pRefKeys = Array.from({ length: pCount }, (_, i) => `"p${i + 1}": 0`).join(", ");
       const globalSpec = globalSpecEl.value.trim();
       const dimsVal = sizeDimsEl.value.trim();
       const unitVal = sizeUnitEl.value || "cm";
@@ -1190,15 +1224,15 @@ ${dimsVal ? `실제 제품 크기: "${dimsVal} ${unitVal}" (매우 중요: 모�
    - "발등을 감싸주는 안정적인 고정이 필요한 분"
    - "기존 부품이 낡거나 손상되어 교체가 필요한 분"
    - "실내에서도 보다 안정적인 사용감을 원하는 분"
-5. POINT. 01~05 구성 & 글자수 규칙 (매우 엄격하게 준수!):
-   - **[첨부 사진 기능 누락 절대 금지 - 매우 중요!]**: 첨부된 모든 제품 사진(0~${activeCount - 1}번)을 한 장도 빠짐없이 꼼꼼히 관찰하세요! 사진 속에 뚜렷하게 보이는 핵심 기능·구조·테스트 장면(예: **측면 수납 포켓/주머니에 리모컨·책 수납, 소파 틈새 끼움 고정, 물방울 튕기는 생활 방수, 퀄팅/누빔 마감, 미끄럼 방지 처리** 등)이 보이면 절대 빼먹지 말고 반드시 POINT. 01 ~ 05에 각각 핵심 소구점으로 넣은 뒤 refIndex로 해당 기능이 찍힌 사진 번호를 정확히 연결하세요!
+5. ${pRange} (정확히 ${pCount}개) 구성 & 글자수 규칙 (매우 엄격하게 준수!):
+   - **[첨부 사진 기능 누락 절대 금지 - 매우 중요!]**: 첨부된 모든 제품 사진(0~${activeCount - 1}번)을 한 장도 빠짐없이 꼼꼼히 관찰하세요! 사진 속에 뚜렷하게 보이는 핵심 기능·구조·테스트 장면(예: **측면 수납 포켓/주머니에 리모컨·책 수납, 소파 틈새 끼움 고정, 물방울 튕기는 생활 방수, 퀄팅/누빔 마감, 미끄럼 방지 처리** 등)이 보이면 절대 빼먹지 말고 반드시 ${pRange} (${pCount}개)에 핵심 소구점으로 넣은 뒤 refIndex로 해당 기능이 찍힌 사진 번호를 정확히 연결하세요!
    - **소구점 순서(구매 핵심 우선순위)**:
      · POINT. 01: 소비자가 이 제품을 사는 **가장 핵심적인 본질·기능·보호/차별화 강점** (예: 팔걸이 오염/스크래치 보호, 핵심 사용 기능 등)
      · POINT. 02: **소재·질감·촉감** (첨부 사진에 원단/재질 사진이 있으면 반드시 여기서 원단·재질·촉감 강조! 예: "포근한 플러시 소재", "폭신한 EVA 소재")
      · POINT. 03: **디자인·패턴·구조적 완성도/착용감** (예: "입체적인 꽈배기 패턴", "탄력 있는 밀착 핏")
      · POINT. 04: **공간·인테리어 어울림 / 실용적 활용**
      · POINT. 05: **간편한 설치/착용법 또는 손쉬운 세탁·관리** ("간편한 설치", "쉬운 사용법", "세탁"은 절대 01~03번에 넣지 말고 반드시 04~05번에만 배치!)
-   - **5개 주제 절대 중복 금지**: POINT. 01~05는 서로 다른 5가지 강점이어야 하며, 같은 내용이나 비슷한 장면이 겹치면 절대 안 됩니다.
+   - **주제 절대 중복 금지**: ${pRange} (${pCount}개)는 모두 서로 다른 강점이어야 하며, 같은 내용이나 비슷한 장면이 겹치면 절대 안 됩니다.
    - **단일 색상 요청 시 색상 소구점 금지**: 판매자 공통 요청에 특정 단일 색상(예: 아이보리, 블루)이 적혀 있으면 "다양한 색상", "여러 컬러 선택" 같은 소구점을 절대 만들지 마세요!
    - **대제목(title)**: 반드시 깔끔한 명사형으로만 5~11자 작성! ("쉽게 세탁 가능", "간편하게 설치 가능"처럼 '~가능'이나 부사로 어색하게 끝나는 표현 절대 금지 -> 반드시 **"손쉬운 세탁", "간편한 설치", "넉넉한 포켓 수납", "생활 방수 원단", "우수한 내구성", "포근한 플러시 소재"**처럼 자연스러운 명사구로만 작성!)
    - **설명(desc) 글자수 & 문체 절대 규칙**: 반드시 2줄(\\n 구분)로 작성하되 **첫째 줄 공백 포함 20~26자, 둘째 줄 공백 포함 22~28자**가 되게 꽉 채워 작성! (20자 미만 절대 금지!) 앞뒤 단어가 자연스럽게 이어져야 하며, **5개 포인트 어미가 전부 "~줍니다"로 도배되지 않게** '~할 수 있습니다', '~보관할 수 있습니다', '~느낄 수 있습니다', '~더해줍니다', '~방지해줍니다' 등을 골고루 섞어 쓰세요! (같은 어미 3개 이상 중복 금지!)
@@ -1298,6 +1332,28 @@ JSON 스키마:
       throw new Error("OpenAI가 이미지를 반환하지 않았습니다.");
     }
 
+    async function fetchGeminiTextWithFallback(apiKey, bodyObj) {
+      const models = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-3-flash-preview"];
+      let lastErr = null;
+      for (const m of models) {
+        for (let attempt = 0; attempt < 2; attempt++) {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(bodyObj)
+          });
+          const j = await res.json();
+          if (res.ok) return j;
+          const msg = j.error?.message || `HTTP ${res.status}`;
+          lastErr = new Error(msg);
+          const transient = res.status === 429 || res.status === 500 || res.status === 503 || /high demand|overloaded|temporarily|unavailable|rate/i.test(msg);
+          if (!transient) throw lastErr;
+          if (attempt === 0) await new Promise(r => setTimeout(r, 1200));
+        }
+      }
+      throw lastErr || new Error("Gemini 문구 생성 실패");
+    }
+
     async function generateCopy(apiKey, productName, material, activeSrcs) {
       const plan = providerEl.value === "openai"
         ? await callOpenAICopy(apiKey, productName, material, activeSrcs)
@@ -1308,14 +1364,14 @@ JSON 스키마:
         const pts = plan?.points || [];
         const badgeShort = String(plan?.badge || "").trim().length < 10 || badWordRe.test(String(plan?.badge || ""));
         const jupnidaCount = pts.filter(pt => /줍니다[.!]?\s*$/.test(String(pt.desc || "").trim())).length;
-        const needsFix = badgeShort || jupnidaCount >= 3 || pts.some(pt => {
+        const needsFix = badgeShort || jupnidaCount >= jupLimit || pts.some(pt => {
           const lines = String(pt.desc || "").split("\n").map(s => s.trim()).filter(Boolean);
           const awkwardTitle = /가능$|쉽게\s/.test(String(pt.title || "").trim());
           return awkwardTitle || lines.length < 2 || lines.some(l => l.length < 20) || badWordRe.test(String(pt.desc || "")) || badWordRe.test(String(pt.title || ""));
         });
         if (!needsFix) break;
         try {
-          const fixPrompt = `아래 쿠팡 상세페이지 배지(badge)와 포인트 5개(points)를 소비자 맞춤 문체와 글자수 규칙에 맞게 다듬어 주세요.\n규칙:\n0. badge: 반드시 공백 포함 10~16자의 제품 맞춤형 자연스러운 문구 (예: "포근함을 더하는 공간", "폭신한 팔걸이 커버", 뚝 끊기는 짧은 표현 금지!)\n1. title: 반드시 깔끔한 명사구로만 5~11자 작성 ("쉽게 세탁 가능", "설치 가능"처럼 '~가능'이나 '쉽게~' 절대 금지 -> "손쉬운 세탁", "간편한 설치", "넉넉한 포켓 수납", "생활 방수 원단", "우수한 내구성")\n2. desc: 절대 짧게 쓰지 말고 반드시 2줄(\\n 구분), 첫째 줄 공백 포함 20~26자, 둘째 줄 공백 포함 22~28자 유지 (20자 미만 절대 금지!)\n3. 반드시 맞출 길이와 어미 예시 (21자 / 24자): "도톰하게 표현된 꽈배기 짜임 디자인으로\\n밋밋한 소파에 감각적인 입체감을 더해줍니다."\n4. 어미 다양화 (매우 중요!): 5개 포인트가 전부 "~줍니다"로 끝나지 않게 반드시 '~할 수 있습니다', '~보관할 수 있습니다', '~느낄 수 있습니다', '~사용할 수 있습니다', '~더해줍니다'를 골고루 섞어 쓰세요! ("장착합니다"->"장착할 수 있습니다", "위험이 없습니다"->"방지해줍니다", "돕습니다"->"도와줍니다")\n5. 금지어(적합한, 다목적, 최적의, 탁월한, 효과적, 효율적, 완벽히, 극대화, 알레르기, 알러지, 아토피, 예방, 항균, 살균, 진드기, 치료, 마모, 미관, 소각, 확답/과장, 유아/어린이) 절대 금지 -> "어울리는", "오염", "스크래치", "얼룩", "관리" 등 쉬운 말로 대체\n6. JSON만 반환: {"badge": "...", "points": [{"title": "...", "desc": "..."}, ...]}\n\n현재 데이터:\n${JSON.stringify({ badge: plan?.badge || "", points: pts })}`;
+          const fixPrompt = `아래 쿠팡 상세페이지 배지(badge)와 포인트 ${pts.length}개(points)를 소비자 맞춤 문체와 글자수 규칙에 맞게 다듬어 주세요.\n규칙:\n0. badge: 반드시 공백 포함 10~16자의 제품 맞춤형 자연스러운 문구 (예: "포근함을 더하는 공간", "폭신한 팔걸이 커버", 뚝 끊기는 짧은 표현 금지!)\n1. title: 반드시 깔끔한 명사구로만 5~11자 작성 ("쉽게 세탁 가능", "설치 가능"처럼 '~가능'이나 '쉽게~' 절대 금지 -> "손쉬운 세탁", "간편한 설치", "넉넉한 포켓 수납", "생활 방수 원단", "우수한 내구성")\n2. desc: 절대 짧게 쓰지 말고 반드시 2줄(\\n 구분), 첫째 줄 공백 포함 20~26자, 둘째 줄 공백 포함 22~28자 유지 (20자 미만 절대 금지!)\n3. 반드시 맞출 길이와 어미 예시 (21자 / 24자): "도톰하게 표현된 꽈배기 짜임 디자인으로\\n밋밋한 소파에 감각적인 입체감을 더해줍니다."\n4. 어미 다양화 (매우 중요!): ${pts.length}개 포인트가 전부 "~줍니다"로 끝나지 않게 반드시 '~할 수 있습니다', '~보관할 수 있습니다', '~느낄 수 있습니다', '~사용할 수 있습니다', '~더해줍니다'를 골고루 섞어 쓰세요! ("장착합니다"->"장착할 수 있습니다", "위험이 없습니다"->"방지해줍니다", "돕습니다"->"도와줍니다")\n5. 금지어(적합한, 다목적, 최적의, 탁월한, 효과적, 효율적, 완벽히, 극대화, 알레르기, 알러지, 아토피, 예방, 항균, 살균, 진드기, 치료, 마모, 미관, 소각, 확답/과장, 유아/어린이) 절대 금지 -> "어울리는", "오염", "스크래치", "얼룩", "관리" 등 쉬운 말로 대체\n6. JSON만 반환: {"badge": "...", "points": [{"title": "...", "desc": "..."}, ...]}\n\n현재 데이터:\n${JSON.stringify({ badge: plan?.badge || "", points: pts })}`;
           let fixedTxt = "";
           if (providerEl.value === "openai") {
             const cleanKey = apiKey.replace(/[^\x21-\x7E]/g, "");
@@ -1329,15 +1385,8 @@ JSON 스키마:
               fixedTxt = j.choices?.[0]?.message?.content || "";
             }
           } else {
-            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ contents: [{ parts: [{ text: fixPrompt }] }], generationConfig: { responseMimeType: "application/json" } })
-            });
-            if (res.ok) {
-              const j = await res.json();
-              fixedTxt = j.candidates?.[0]?.content?.parts?.[0]?.text || "";
-            }
+            const j = await fetchGeminiTextWithFallback(apiKey, { contents: [{ parts: [{ text: fixPrompt }] }], generationConfig: { responseMimeType: "application/json" } });
+            fixedTxt = j.candidates?.[0]?.content?.parts?.[0]?.text || "";
           }
           if (fixedTxt) {
             const fixed = JSON.parse(fixedTxt);
@@ -1363,16 +1412,10 @@ JSON 스키마:
       competitorImages.forEach(s => parts.push({ inlineData: { mimeType: s.mimeType, data: s.base64 } }));
       parts.push({ text: buildCopyInstruction(productName, material, activeSrcs.length) });
 
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts }],
-          generationConfig: { responseMimeType: "application/json" }
-        })
+      const json = await fetchGeminiTextWithFallback(apiKey, {
+        contents: [{ parts }],
+        generationConfig: { responseMimeType: "application/json" }
       });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error?.message || "카피 생성 오류");
       const raw = json.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
       return JSON.parse(raw);
     }
@@ -1441,6 +1484,7 @@ JSON 스키마:
       } catch {}
       document.querySelectorAll(".mood-sel").forEach(s => { s.value = "auto"; });
       document.querySelectorAll(".qty-sel").forEach(s => { s.value = "auto"; });
+      if (topPointCountEl) { topPointCountEl.value = "5"; syncPointRows(); }
       fieldMap.forEach(([id, key]) => {
         const el = document.getElementById(id);
         if (el) el.value = DEFAULTS[key] || "";
@@ -1486,7 +1530,7 @@ JSON 스키마:
         if (plan.beforeCap) setVal("edBeforeCap", plan.beforeCap);
         if (plan.afterCap) setVal("edAfterCap", plan.afterCap);
 
-        (plan.points || []).slice(0, 5).forEach((pt, idx) => {
+        (plan.points || []).slice(0, getPointCount()).forEach((pt, idx) => {
           const n = idx + 1;
           document.getElementById(`ed-p${n}-title`).value = pt.title || "";
           document.getElementById(`ed-p${n}-desc`).value = pt.desc || "";
@@ -1540,7 +1584,7 @@ JSON 스키마:
         if (plan.beforeCap) setVal("edBeforeCap", plan.beforeCap);
         if (plan.afterCap) setVal("edAfterCap", plan.afterCap);
 
-        (plan.points || []).slice(0, 5).forEach((pt, idx) => {
+        (plan.points || []).slice(0, getPointCount()).forEach((pt, idx) => {
           const n = idx + 1;
           document.getElementById(`ed-p${n}-title`).value = pt.title || "";
           document.getElementById(`ed-p${n}-desc`).value = pt.desc || "";
@@ -1554,7 +1598,8 @@ JSON 스키마:
 
         const extraMid = edMidMode.value === "ba" ? ["before", "after"] : [];
         const includeSize = Boolean(sizeDimsEl.value.trim() || slotRefImages.size || slotImages.size);
-        const order = ["hero", ...extraMid, "p1", "p2", "p3", "p4", "p5", ...getDetailSlots(), ...(includeSize ? ["size"] : [])];
+        const pSlots = Array.from({ length: getPointCount() }, (_, i) => `p${i + 1}`);
+        const order = ["hero", ...extraMid, ...pSlots, ...getDetailSlots(), ...(includeSize ? ["size"] : [])];
         const totalSteps = order.length + 1;
         for (let i = 0; i < order.length; i++) {
           const slot = order[i];
@@ -1625,10 +1670,10 @@ JSON 스키마:
 
       const pvPoints = document.getElementById("pv-points");
       pvPoints.innerHTML = "";
-      for (let i = 1; i <= 5; i++) {
+      for (let i = 1; i <= getPointCount(); i++) {
         const sec = document.createElement("div");
         sec.className = "pv-point";
-        sec.innerHTML = `<div class="pv-point-num">POINT. 0${i}</div><h3 class="pv-point-title"></h3><p class="pv-point-desc"></p><img class="pv-img" alt="">`;
+        sec.innerHTML = `<div class="pv-point-num">POINT. ${pad2(i)}</div><h3 class="pv-point-title"></h3><p class="pv-point-desc"></p><img class="pv-img" alt="">`;
         sec.querySelector(".pv-point-title").textContent = getVal(`p${i}Title`);
         sec.querySelector(".pv-point-desc").textContent = getVal(`p${i}Desc`);
         if (slotImages["p" + i]) sec.querySelector("img").src = slotImages["p" + i].src;
@@ -1770,7 +1815,8 @@ JSON 스키마:
       }
     });
 
-    function buildFullCanvas() {
+    async function buildFullCanvas() {
+      try { await document.fonts.ready; } catch {}
       const W = 860;
       const slices = [];
       const midMode = getVal("edMidMode") || "checkpoint";
@@ -1909,10 +1955,10 @@ JSON 스키마:
         slices.push({ y0: sy0, y1: y });
       }
 
-      for (let i = 1; i <= 5; i++) {
+      for (let i = 1; i <= getPointCount(); i++) {
         const py0 = y;
         ctx.fillStyle = tMain; ctx.font = "800 26px Pretendard, Malgun Gothic, sans-serif"; ctx.textAlign = "center";
-        ctx.fillText(`POINT. 0${i}`, W/2, y + 84);
+        ctx.fillText(`POINT. ${pad2(i)}`, W/2, y + 84);
         ctx.fillStyle = "#111214"; ctx.font = "800 54px Pretendard, Malgun Gothic, sans-serif";
         ctx.fillText(getVal(`p${i}Title`), W/2, y + 154);
         ctx.fillStyle = "#4B5563"; ctx.font = "400 26px Pretendard, Malgun Gothic, sans-serif";
@@ -1966,8 +2012,8 @@ JSON 스키마:
       return { canvas, slices };
     }
 
-    document.getElementById("export-png-btn").addEventListener("click", () => {
-      const { canvas } = buildFullCanvas();
+    document.getElementById("export-png-btn").addEventListener("click", async () => {
+      const { canvas } = await buildFullCanvas();
       const a = document.createElement("a");
       a.download = `${(getVal("edTitle") || "쿠팡상세페이지").replace(/[\\/:*?"<>|]/g, "_")}.png`;
       a.href = canvas.toDataURL("image/png");
@@ -1976,7 +2022,7 @@ JSON 스키마:
     });
 
     document.getElementById("export-split-btn").addEventListener("click", async () => {
-      const { canvas, slices } = buildFullCanvas();
+      const { canvas, slices } = await buildFullCanvas();
       const base = (getVal("edTitle") || "쿠팡상세페이지").replace(/[\\/:*?"<>|]/g, "_");
       for (let i = 0; i < slices.length; i++) {
         const { y0, y1 } = slices[i];
@@ -2003,7 +2049,7 @@ JSON 스키마:
       try {
         const dirHandle = await window.showDirectoryPicker({ mode: "readwrite" });
         setStatus("export-status", "선택한 폴더에 통이미지 + 분할 이미지 저장 중...");
-        const { canvas, slices } = buildFullCanvas();
+        const { canvas, slices } = await buildFullCanvas();
         const rawName = inName.value.trim() || getVal("edTitle") || "쿠팡상세페이지";
         const base = rawName.replace(/[\\/:*?"<>|]/g, "_");
 
