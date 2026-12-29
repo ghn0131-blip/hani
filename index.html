@@ -250,6 +250,17 @@
 
           <div class="row2">
             <div class="field">
+              <label for="top-detail-layout">DETAIL 섹션 선택</label>
+              <select id="top-detail-layout">
+                <option value="1+2">기본: 큰 1 + 작은 2 (3컷)</option>
+                <option value="big3">중간 박스 3개 (3컷)</option>
+                <option value="big2">중간 박스 2개 (2컷)</option>
+                <option value="big1">큰 박스 1개 (1컷)</option>
+                <option value="small4">작은 박스 4개 2×2 (4컷)</option>
+                <option value="none">없음 (DETAIL 생략)</option>
+              </select>
+            </div>
+            <div class="field">
               <label for="top-point-count">포인트 개수 (POINT)</label>
               <select id="top-point-count">
                 <option value="1">1개 (POINT. 01)</option>
@@ -262,17 +273,6 @@
                 <option value="8">8개 (POINT. 01 ~ 08)</option>
                 <option value="9">9개 (POINT. 01 ~ 09)</option>
                 <option value="10">10개 (POINT. 01 ~ 10)</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="top-detail-layout">DETAIL 섹션 선택</label>
-              <select id="top-detail-layout">
-                <option value="1+2">기본: 큰 1 + 작은 2 (3컷)</option>
-                <option value="big3">중간 박스 3개 (3컷)</option>
-                <option value="big2">중간 박스 2개 (2컷)</option>
-                <option value="big1">큰 박스 1개 (1컷)</option>
-                <option value="small4">작은 박스 4개 2×2 (4컷)</option>
-                <option value="none">없음 (DETAIL 생략)</option>
               </select>
             </div>
           </div>
@@ -1317,8 +1317,8 @@ ${dimsVal ? `실제 제품 크기: "${dimsVal} ${unitVal}" (매우 중요: 모�
    - 검증되지 않은 기능성 단어 절대 금지: "UV차단", "자외선차단", "항균", "살균", "완전 방수", "친환경" 등 (상품명이나 첨부 사진에서 직접 확인되지 않은 기능 추측 금지! 단, 첨부 사진에 물방울이 맺히는 테스트가 명확히 보이면 "생활 방수" 표현으로 작성)
    - 확인되지 않은 사용 결과 단정 금지: 보이는 재질·형태·사용 방법·활용 공간 위주로 담백하게 작성.
 2. badge(인트로 작은 문구)는 반드시 공백 포함 **10~16자**의 자연스럽고 매력적인 문구로 작성하세요! ("아늑함 더하기"처럼 6~7자로 뚝 끊기는 어색한 표현 절대 금지! 좋은 예: "포근함을 더하는 공간", "폭신한 팔걸이 커버", "실내자전거 필수 부품", "편안한 페달링의 시작").
-3. checkQ는 반드시 "~움직이나요?", "~손상되었나요?", "~찾고 계신가요?", "~불편하셨나요?" 형태의 공감 2줄 질문(\\n 구분)으로 작성. (예: "페달을 밟을 때\\n발이 자꾸 움직이나요?")
-4. checkItems는 절대 단어만 쓰지 말고, 아래 예시처럼 구체적인 상황 + "~분"으로 끝나는 18~28자 문장 5개로 작성!
+3. checkQ는 반드시 2줄(\\n 구분)로 쓰되 **하나의 이어진 질문 문장**으로 작성하고, **첫째 줄 끝에는 물음표(?)를 절대 붙이지 말고 둘째 줄 끝에만 물음표(?) 딱 1개**만 붙이세요! (좋은 예: "페달을 밟을 때\\n발이 자꾸 움직이나요?" / 나쁜 예: "불편하셨나요?\\n찾고 계신가요?")
+4. checkItems는 절대 단어만 쓰거나 뻔한 말("일상적인 관리가 쉬운 것을 원하는 분", "선호하시는 분", "~고픈 분")로 채우지 말고, 지금 상품(${productName})의 실제 사용 상황·불편함에 딱 맞춘 자연스러운 한국어 문장("~분"으로 끝나는 18~28자) 5개로 작성! ("~고픈 분" 대신 "~싶은 분" 사용!)
    [좋은 예시]
    - "페달에서 발이 미끄러지는 것이 불편한 분"
    - "운동 중 발의 위치를 일정하게 유지하고 싶은 분"
@@ -1484,7 +1484,9 @@ JSON 스키마:
         const jupLimit = Math.max(2, Math.floor(pts.length * 0.4) + 1);
         const firstWords = pts.map(pt => String(pt.title || "").trim().split(/\s+/)[0] || "").filter(Boolean);
         const dupFirstWords = new Set(firstWords.filter((w, i) => firstWords.indexOf(w) !== i));
-        const needsFix = badgeShort || dupFirstWords.size > 0 || jupnidaCount >= jupLimit || pts.some((pt, idx) => {
+        const checkQLines = String(plan?.checkQ || "").split("\n").map(s => s.trim()).filter(Boolean);
+        const checkBad = checkQLines.length < 2 || /\?/.test(checkQLines[0] || "") || (plan?.checkItems || []).some(it => /고픈|일상적인\s*관리|선호하시는/.test(String(it)) || badWordRe.test(String(it))) || badWordRe.test(String(plan?.checkQ || ""));
+        const needsFix = badgeShort || checkBad || dupFirstWords.size > 0 || jupnidaCount >= jupLimit || pts.some((pt, idx) => {
           const lines = String(pt.desc || "").split("\n").map(s => s.trim()).filter(Boolean);
           const tStr = String(pt.title || "").trim();
           const earlyUse = idx < pts.length - 1 && /활용도?$/.test(tStr);
