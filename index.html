@@ -239,7 +239,10 @@
 
         <!-- INPUTS & AUTO GENERATE -->
         <div class="card">
-          <h2 class="section-title">1. 상품 정보 · 사진 1~4장 올리기</h2>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <h2 class="section-title" style="margin:0;">1. 상품 정보 · 사진 올리기</h2>
+            <label class="file-label" style="margin:0;padding:6px 12px;font-size:12px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:8px;font-weight:700;cursor:pointer;">📂 수정용 파일 불러오기<input id="load-project-input" type="file" accept=".json,application/json" style="display:none;"></label>
+          </div>
           <div class="row2">
             <div class="field"><label for="in-name">상품명 *</label><input id="in-name" type="text" placeholder="예: 무선 전동 드라이버"></div>
             <div class="field"><label for="in-mat">재질 *</label><input id="in-mat" type="text" placeholder="예: ABS, 스테인리스스틸 외"></div>
@@ -2013,13 +2016,145 @@ JSON 스키마:
       return { canvas, slices };
     }
 
+    function buildProjectData() {
+      const fields = {};
+      fieldMap.forEach(([id, key]) => {
+        const el = document.getElementById(id);
+        if (el) fields[key] = el.value;
+      });
+      const slots = {};
+      Object.keys(slotImages).forEach(k => {
+        if (slotImages[k]?.src) slots[k] = slotImages[k].src;
+      });
+      return {
+        version: 1,
+        savedAt: new Date().toISOString(),
+        inputs: {
+          inName: inName.value,
+          inMat: inMat.value,
+          globalSpec: globalSpecEl.value,
+          sizeDims: sizeDimsEl.value,
+          compText: document.getElementById("in-competitor-text")?.value || ""
+        },
+        settings: {
+          pointCount: String(getPointCount()),
+          detailLayout: detailLayoutEl.value,
+          midMode: edMidMode.value,
+          sizeUnit: document.getElementById("size-unit").value,
+          themeColor
+        },
+        fields,
+        srcImages: srcImages.map(s => s ? { mimeType: s.mimeType, base64: s.base64, dataUrl: s.dataUrl } : null),
+        slotImages: slots
+      };
+    }
+
+    function applyProjectData(data) {
+      if (!data || typeof data !== "object") throw new Error("올바른 수정용 파일(.json)이 아닙니다.");
+      const st = data.settings || {};
+      if (st.pointCount && topPointCountEl) {
+        topPointCountEl.value = String(st.pointCount);
+        localStorage.setItem(KEY_STORE + "pointCount", String(st.pointCount));
+      }
+      syncPointRows();
+      if (st.detailLayout) {
+        detailLayoutEl.value = st.detailLayout;
+        if (topDetailLayoutEl) topDetailLayoutEl.value = st.detailLayout;
+        localStorage.setItem(KEY_STORE + "detailLayout", st.detailLayout);
+      }
+      syncDetailRows();
+      if (st.midMode) {
+        edMidMode.value = st.midMode;
+        localStorage.setItem(KEY_STORE + "midMode", st.midMode);
+        syncMidMode();
+      }
+      if (st.sizeUnit) {
+        const suEl = document.getElementById("size-unit");
+        if (suEl) suEl.value = st.sizeUnit;
+        localStorage.setItem(KEY_STORE + "sizeUnit", st.sizeUnit);
+      }
+      if (st.themeColor) applyThemeColor(st.themeColor);
+
+      const inp = data.inputs || {};
+      inName.value = inp.inName || ""; localStorage.setItem(KEY_STORE + "inName", inName.value);
+      inMat.value = inp.inMat || ""; localStorage.setItem(KEY_STORE + "inMat", inMat.value);
+      globalSpecEl.value = inp.globalSpec || ""; localStorage.setItem(KEY_STORE + "globalSpec", globalSpecEl.value);
+      sizeDimsEl.value = inp.sizeDims || ""; localStorage.setItem(KEY_STORE + "sizeDims", sizeDimsEl.value);
+      const compTxtEl = document.getElementById("in-competitor-text");
+      if (compTxtEl) compTxtEl.value = inp.compText || "";
+
+      const flds = data.fields || {};
+      fieldMap.forEach(([id, key]) => {
+        const el = document.getElementById(id);
+        if (el && Object.prototype.hasOwnProperty.call(flds, key)) {
+          el.value = flds[key];
+          localStorage.setItem(KEY_STORE + key, el.value);
+        }
+      });
+
+      for (let i = 0; i < 10; i++) {
+        srcImages[i] = (Array.isArray(data.srcImages) && data.srcImages[i]) ? data.srcImages[i] : null;
+        const box = document.getElementById("up-box-" + i);
+        if (box) {
+          const oldImg = box.querySelector("img");
+          if (oldImg) oldImg.remove();
+          const sp = box.querySelector("span");
+          if (srcImages[i]?.dataUrl) {
+            const im = document.createElement("img");
+            im.src = srcImages[i].dataUrl;
+            box.appendChild(im);
+            box.classList.add("has");
+            if (sp) sp.style.display = "none";
+          } else {
+            box.classList.remove("has");
+            if (sp) sp.style.display = "";
+          }
+        }
+      }
+
+      Object.keys(slotImages).forEach(k => delete slotImages[k]);
+      document.querySelectorAll(".img-thumb").forEach(im => { im.removeAttribute("src"); });
+      const slots = data.slotImages || {};
+      Object.keys(slots).forEach(k => {
+        if (slots[k]) {
+          setSlotImage(k, slots[k]);
+          saveSlotImg(k, slots[k]);
+        }
+      });
+      renderPreview();
+    }
+
+    document.getElementById("load-project-input").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const txt = await file.text();
+        const data = JSON.parse(txt);
+        applyProjectData(data);
+        setStatus("ai-status", `📂 '${file.name}' 불러오기 완료! 이제 글씨나 포인트 개수·구성을 자유롭게 수정하세요.`, "ok");
+      } catch (err) {
+        setStatus("ai-status", "불러오기 실패: " + err.message, "err");
+      } finally {
+        e.target.value = "";
+      }
+    });
+
     document.getElementById("export-png-btn").addEventListener("click", async () => {
       const { canvas } = await buildFullCanvas();
+      const base = (inName.value.trim() || getVal("edTitle") || "쿠팡상세페이지").replace(/[\\/:*?"<>|]/g, "_");
       const a = document.createElement("a");
-      a.download = `${(getVal("edTitle") || "쿠팡상세페이지").replace(/[\\/:*?"<>|]/g, "_")}.png`;
+      a.download = `${base}.png`;
       a.href = canvas.toDataURL("image/png");
       a.click();
-      setStatus("export-status", "860px 쿠팡 통이미지(PNG) 저장 완료!", "ok");
+      setTimeout(() => {
+        const blob = new Blob([JSON.stringify(buildProjectData())], { type: "application/json" });
+        const ja = document.createElement("a");
+        ja.download = `${base}_수정용.json`;
+        ja.href = URL.createObjectURL(blob);
+        ja.click();
+        setTimeout(() => URL.revokeObjectURL(ja.href), 2000);
+      }, 220);
+      setStatus("export-status", `860px 통이미지(${base}.png) + 수정용 파일(${base}_수정용.json) 저장 완료!`, "ok");
     });
 
     document.getElementById("export-split-btn").addEventListener("click", async () => {
@@ -2075,7 +2210,11 @@ JSON 스키마:
         if (thumbC) {
           await writePngToDir(`${base} 대표썸네일.png`, thumbC);
         }
-        setStatus("export-status", `완료! [${dirHandle.name}] 폴더에 '${base}.png' + 분할 ${slices.length}장${thumbC ? " + 대표썸네일" : ""} 저장됐어요!`, "ok");
+        const jfh = await dirHandle.getFileHandle(`${base}_수정용.json`, { create: true });
+        const jw = await jfh.createWritable();
+        await jw.write(new Blob([JSON.stringify(buildProjectData())], { type: "application/json" }));
+        await jw.close();
+        setStatus("export-status", `완료! [${dirHandle.name}] 폴더에 '${base}.png' + 분할 ${slices.length}장${thumbC ? " + 대표썸네일" : ""} + '${base}_수정용.json' 저장됐어요!`, "ok");
       } catch (e) {
         if (e.name === "AbortError") return;
         setStatus("export-status", "폴더 저장 실패: " + e.message, "err");
