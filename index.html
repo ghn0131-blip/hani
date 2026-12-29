@@ -945,7 +945,7 @@
       const textRule = wantsText
         ? "Remove all Chinese characters and watermarks from the reference photo, and cleanly render ONLY the exact Korean text/badge requested by the seller below with crisp legible typography. "
         : "The reference photo may contain Chinese characters, watermarks, text overlays, or callout badges—COMPLETELY REMOVE ALL Chinese text, letters, numbers, watermarks, and graphic overlays. Output image must contain ZERO text of any language. ";
-      const keepRule = specPrefix + "CRITICAL: Output MUST be ONE SINGLE FULL-FRAME PHOTOGRAPH ONLY—NEVER create a split-screen, 2-panel, 3-panel, grid, or collage image (even if the reference image has multiple panels/collages, extract and compose ONLY ONE unified single scene without white borders or dividing lines). Keep the exact product design, material, texture, proportions, and thickness from the reference photo consistent (unless overridden by SELLER OVERRIDE above, e.g., changing the product color to white/ivory), while FREELY changing camera angle, zoom level, pose, and real-life usage/action context as described below. " + textRule + "ALWAYS include a natural, stylish real-world or editorial background that LOGICALLY MATCHES the product's actual category and use case (for example: fishing gear on a clean hobby/tackle workbench, wooden dock, or outdoor gear table; tools in a clean workshop; NEVER place non-kitchen items like fishing gear or tools in a kitchen with vegetables/food!). Keep colors vibrant, crisp, fresh, and naturally bright—NO gloomy, dim, or muddy dark tones, and NO artificial sunflare or lens flare. ";
+      const keepRule = specPrefix + "CRITICAL: Output MUST be ONE SINGLE FULL-FRAME PHOTOGRAPH ONLY—NEVER create a split-screen, 2-panel, 3-panel, grid, or collage image (even if the reference image has multiple panels/collages, extract and compose ONLY ONE unified single scene without white borders or dividing lines). Keep the exact product design, material, texture, proportions, and thickness from the reference photo consistent (unless overridden by SELLER OVERRIDE above, e.g., changing the product color to white/ivory), while FREELY changing camera angle, zoom level, pose, and real-life usage/action context as described below. " + textRule + (slot.startsWith("p") ? "DISTINCT COMPOSITION RULE: Never repeat the exact same camera angle or framing as the main hero image—compose a noticeably different viewpoint, zoom level, or scene matching this specific reference photo and point. " : "") + "ALWAYS include a natural, stylish real-world or editorial background that LOGICALLY MATCHES the product's actual category and use case (for example: fishing gear on a clean hobby/tackle workbench, wooden dock, or outdoor gear table; tools in a clean workshop; NEVER place non-kitchen items like fishing gear or tools in a kitchen with vegetables/food!). Keep colors vibrant, crisp, fresh, and naturally bright—NO gloomy, dim, or muddy dark tones, and NO artificial sunflare or lens flare. ";
       const selEl = document.querySelector(`.mood-sel[data-mood-slot="${slot}"]`);
       const chosenMood = selEl ? selEl.value : "auto";
       const baseScene = chosenMood === "custom_only"
@@ -953,7 +953,23 @@
         : ((chosenMood !== "auto" && MOOD_PRESETS[chosenMood])
           ? MOOD_PRESETS[chosenMood].prompt
           : slotPrompts[slot]);
-      let finalP = keepRule + (baseScene ? baseScene + ". " : "");
+      const SLOT_BG_VARIATIONS = [
+        "bright sunlit modern lifestyle setting with clean airy depth",
+        "warm natural wood or stone surface with soft editorial daylight",
+        "45-degree close-up real-use action scene in a neat realistic space",
+        "clean minimalist studio tabletop with soft natural shadows",
+        "cozy indoor corner or tidy workspace view with fresh greenery accent",
+        "overhead flat-lay composition on a clean textured matte surface",
+        "crisp side-angle detail view against a bright neutral architectural backdrop",
+        "natural outdoor/terrace or bright window-side daylight setting",
+        "clean modern shelf or organizer backdrop with soft depth of field",
+        "sleek high-contrast studio lifestyle scene with fresh bright lighting"
+      ];
+      const pMatch = /^p(\d+)$/.exec(slot);
+      const bgCue = (pMatch && chosenMood === "auto")
+        ? ` UNIQUE BACKGROUND & ANGLE FOR ${slot.toUpperCase()}: Use a ${SLOT_BG_VARIATIONS[(Number(pMatch[1]) - 1) % SLOT_BG_VARIATIONS.length]}, completely different in background and camera angle from all other points. `
+        : "";
+      let finalP = keepRule + bgCue + (baseScene ? baseScene + ". " : "");
       if (globalSpec) finalP += `GLOBAL PRODUCT SPEC & COUNT RULE: ${globalSpec}. `;
       if (customTxt) finalP += `IMPORTANT SLOT REQUIREMENT: ${customTxt}`;
       return finalP;
@@ -972,9 +988,6 @@
       if (activeSrcs.length <= 1) return activeSrcs;
       const idx = typeof slotRefMap[slot] === "number" ? slotRefMap[slot] : 0;
       const chosen = activeSrcs[idx % activeSrcs.length];
-      if (chosen !== activeSrcs[0] && !slot.startsWith("d")) {
-        return [activeSrcs[0], chosen];
-      }
       return [chosen];
     }
 
@@ -1816,6 +1829,21 @@ ${globalSpec ? `판매자 공통 요청: "${globalSpec}"` : ""}
         detectedColorEn = (plan.colorEn || "").trim();
         if (plan.prompts) Object.assign(slotPrompts, plan.prompts);
         if (plan.refIndex) Object.assign(slotRefMap, plan.refIndex);
+        if (activeSrcs.length > 1) {
+          const pCnt = getPointCount();
+          const used = new Set();
+          for (let i = 1; i <= pCnt; i++) {
+            const k = "p" + i;
+            let idx = typeof slotRefMap[k] === "number" ? (slotRefMap[k] % activeSrcs.length) : ((i - 1) % activeSrcs.length);
+            if (used.has(idx) && used.size < activeSrcs.length) {
+              for (let c = 0; c < activeSrcs.length; c++) {
+                if (!used.has(c)) { idx = c; break; }
+              }
+            }
+            slotRefMap[k] = idx;
+            used.add(idx);
+          }
+        }
         renderPreview();
 
         const extraMid = edMidMode.value === "ba" ? ["before", "after"] : [];
