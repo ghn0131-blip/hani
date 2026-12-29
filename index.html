@@ -1871,7 +1871,8 @@ JSON 스키마:
       const calcImgH = (slot, targetW, fallbackH) => slotImages[slot] ? Math.round(slotImages[slot].height * (targetW / slotImages[slot].width)) : fallbackH;
 
       const heroH = calcImgH("hero", W, 860);
-      const pHeights = [1,2,3,4,5].map(i => calcImgH(`p${i}`, W, 860));
+      const pCount = getPointCount();
+      const pHeights = Array.from({ length: pCount }, (_, i) => calcImgH(`p${i + 1}`, W, 860));
       const dPad = 24;
       const dGap = 16;
       const d1W = W - dPad * 2;
@@ -2117,7 +2118,7 @@ JSON 스키마:
       syncDetailRows();
       if (st.midMode) {
         edMidMode.value = st.midMode;
-        localStorage.setItem(KEY_STORE + "midMode", st.midMode);
+        localStorage.setItem(KEY_STORE + "edMidMode", st.midMode);
         syncMidMode();
       }
       if (st.sizeUnit) {
@@ -2169,8 +2170,7 @@ JSON 스키마:
       const slots = data.slotImages || {};
       Object.keys(slots).forEach(k => {
         if (slots[k]) {
-          setSlotImage(k, slots[k]);
-          saveSlotImg(k, slots[k]);
+          setSlotDataUrl(k, slots[k]);
         }
       });
       renderPreview();
