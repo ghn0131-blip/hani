@@ -2054,7 +2054,17 @@ JSON 스키마:
         ctx.fillStyle = "#111214"; ctx.font = "400 22px Pretendard, Malgun Gothic, sans-serif"; ctx.fillText(v, 250, ry + 42);
       });
 
-      slices.push({ y0: sy0, y1: totalH });
+      const actualH = y + 5 * 68 + 48;
+      slices.push({ y0: sy0, y1: actualH });
+      if (actualH !== totalH) {
+        const trimmed = document.createElement("canvas");
+        trimmed.width = W; trimmed.height = actualH;
+        const tctx = trimmed.getContext("2d");
+        tctx.fillStyle = "#FFFFFF";
+        tctx.fillRect(0, 0, W, actualH);
+        tctx.drawImage(canvas, 0, 0, W, Math.min(totalH, actualH), 0, 0, W, Math.min(totalH, actualH));
+        return { canvas: trimmed, slices };
+      }
       return { canvas, slices };
     }
 
