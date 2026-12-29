@@ -2223,7 +2223,8 @@ JSON 스키마:
         const { canvas, slices } = await buildFullCanvas();
         const rawName = inName.value.trim() || getVal("edTitle") || "쿠팡상세페이지";
         const base = rawName.replace(/[\\/:*?"<>|]/g, "_");
-        const targetDir = await dirHandle.getDirectoryHandle(base, { create: true });
+        const targetDir = (dirHandle.name === base) ? dirHandle : await dirHandle.getDirectoryHandle(base, { create: true });
+        const savedPathLabel = (dirHandle.name === base) ? dirHandle.name : `${dirHandle.name}/${base}`;
 
         async function writePngToDir(filename, cnv) {
           const blob = await new Promise(res => cnv.toBlob(res, "image/png"));
@@ -2250,7 +2251,7 @@ JSON 스키마:
         const jw = await jfh.createWritable();
         await jw.write(new Blob([JSON.stringify(buildProjectData())], { type: "application/json" }));
         await jw.close();
-        setStatus("export-status", `완료! [${dirHandle.name}/${base}] 폴더에 '${base}.png' + 분할 ${slices.length}장${thumbC ? " + 대표썸네일" : ""} + '${base}_수정용.json' 저장됐어요!`, "ok");
+        setStatus("export-status", `완료! [${savedPathLabel}] 폴더에 '${base}.png' + 분할 ${slices.length}장${thumbC ? " + 대표썸네일" : ""} + '${base}_수정용.json' 저장됐어요!`, "ok");
       } catch (e) {
         if (e.name === "AbortError") return;
         setStatus("export-status", "폴더 저장 실패: " + e.message, "err");
