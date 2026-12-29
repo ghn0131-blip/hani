@@ -250,14 +250,6 @@
 
           <div class="row2">
             <div class="field">
-              <label for="ed-mid-mode">인트로 다음 섹션 선택</label>
-              <select id="ed-mid-mode">
-                <option value="checkpoint">선택형 체크포인트 (이런 분들께 추천드립니다)</option>
-                <option value="ba">BEFORE / AFTER 비교 2컷 (사용 전 ↔ 사용 후)</option>
-                <option value="none">없음 (바로 POINT. 01)</option>
-              </select>
-            </div>
-            <div class="field">
               <label for="top-point-count">포인트 개수 (POINT)</label>
               <select id="top-point-count">
                 <option value="1">1개 (POINT. 01)</option>
@@ -334,8 +326,8 @@
 
         <!-- EDITABLE SECTIONS -->
         <div class="card">
-          <h2 class="section-title">2. 포인트 컬러 · 생성 결과 수정</h2>
-          <div class="field">
+          <h2 class="section-title">2. 포인트 컬러</h2>
+          <div class="field" style="margin-bottom:0;">
             <label>도형 · 강조 글씨 포인트 색상</label>
             <div class="color-row" id="color-swatches">
               <button type="button" class="swatch active" data-color="#2563EB" style="background:#2563EB" title="로열 블루"></button>
@@ -347,18 +339,49 @@
               <input type="color" id="theme-picker" value="#2563EB" title="직접 색상 선택">
             </div>
           </div>
-          <div class="field"><label for="ed-badge">인트로 작은 문구</label><input id="ed-badge" type="text"></div>
-          <div class="field"><label for="ed-title">상품명</label><input id="ed-title" type="text"></div>
-          <div class="img-pick-row">
-            <img id="thumb-hero" class="img-thumb" alt="">
-            <select class="mood-sel" data-mood-slot="hero" style="width:auto;min-height:38px;padding:6px 10px;font-size:12px;"></select>
-            <select class="qty-sel" data-qty-slot="hero" style="width:auto;min-height:38px;padding:6px 8px;font-size:12px;"></select>
+        </div>
+
+        <div class="card">
+          <div class="slot-head" style="align-items:center;margin-bottom:10px;">
+            <h2 class="section-title" style="margin:0;">인트로 (메인 배너)</h2>
+            <div style="display:flex;gap:5px;align-items:center;">
+              <button class="btn-small slot-undo-btn" type="button" data-undo="hero" disabled style="padding:3px 8px;font-size:11px;opacity:0.45;">↩️ 되돌리기</button>
+              <button class="btn-small slot-redo-btn" type="button" data-redo="hero" disabled style="padding:3px 8px;font-size:11px;opacity:0.45;">↪️ 앞으로가기</button>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 142px;gap:12px;align-items:start;">
+            <div>
+              <div class="field"><label for="ed-badge">인트로 작은 문구</label><input id="ed-badge" type="text"></div>
+              <div class="field" style="margin-bottom:0;"><label for="ed-title">상품명</label><input id="ed-title" type="text"></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;align-items:stretch;">
+              <div style="position:relative;width:100%;height:112px;border:1px dashed #cbd5e1;border-radius:10px;background:#f8fafc;display:flex;align-items:center;justify-content:center;overflow:hidden;">
+                <img id="thumb-hero" style="width:100%;height:100%;object-fit:cover;display:none;" alt="" title="현재 적용된 인트로 완성 이미지">
+                <span id="empty-hero" style="font-size:11px;color:#94a3b8;text-align:center;line-height:1.35;padding:6px;">완성 이미지<br>미리보기</span>
+              </div>
+              <label class="file-label" style="text-align:center;justify-content:center;background:#fff7ed;color:#c2410c;border:1px solid #fdba74;font-weight:700;padding:7px 8px;font-size:11px;">완성사진 직접 넣기(무료)<input type="file" accept="image/*" data-slot="hero"></label>
+            </div>
+          </div>
+          <div class="img-pick-row" style="margin-top:10px;">
+            <img id="ref-thumb-hero" class="img-thumb" alt="" title="올린 참고사진">
             <label class="file-label">참고사진 올리기(선택)<input type="file" accept="image/*" data-slot-ref="hero"></label>
-            <button class="btn-small regen-btn" type="button" data-regen="hero" style="background:var(--key);color:#fff;">선택 무드·사진으로 AI 뽑기</button>
-            <label class="file-label">완성사진 직접 넣기(무료)<input type="file" accept="image/*" data-slot="hero"></label>
+            <select class="mood-sel" data-mood-slot="hero" style="width:auto;min-height:38px;padding:6px 10px;font-size:12px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;font-weight:600;cursor:pointer;"></select>
+            <button class="btn-small regen-btn" type="button" data-regen="hero" style="background:var(--key);color:#fff;">인트로 무드·사진으로 뽑기</button>
           </div>
           <div class="hint" id="ref-hint-hero" style="margin-bottom:8px;">참고사진: 상단 공용 사진 사용 중</div>
-          <div class="field"><input type="text" class="custom-mood-in" data-custom-slot="hero" placeholder="직접 연출 요청 (비워두면 선택 무드/자동 적용, 예: 대리석 위 따뜻한 햇살)"></div>
+          <div class="field" style="margin-bottom:0;"><input type="text" class="custom-mood-in" data-custom-slot="hero" placeholder="직접 연출 요청 (비워두면 선택 무드/자동 적용, 예: 대리석 위 따뜻한 햇살)"></div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">체크 · 비교 섹션 (체크포인트 / 비포·애프터)</h2>
+          <div class="field">
+            <label for="ed-mid-mode">섹션 표시 설정</label>
+            <select id="ed-mid-mode">
+              <option value="checkpoint">체크포인트 (이런 분들께 추천드립니다)</option>
+              <option value="ba">BEFORE / AFTER 비교 2컷 (사용 전 ↔ 사용 후)</option>
+              <option value="none">설정 안 함 (없음 · 바로 POINT. 01)</option>
+            </select>
+          </div>
           <div id="ed-check-fields" class="field">
             <label for="ed-check-q">체크포인트 질문 문구</label>
             <textarea id="ed-check-q"></textarea>
@@ -368,9 +391,9 @@
           <div id="ed-ba-fields" class="field hidden">
             <label for="ed-ba-title">비교 섹션 제목 (2줄)</label>
             <textarea id="ed-ba-title"></textarea>
-            <div class="img-pick-row"><img id="thumb-before" class="img-thumb" alt=""><button class="btn-small regen-btn" type="button" data-regen="before">BEFORE AI 다시 뽑기</button><label class="file-label">직접 넣기<input type="file" accept="image/*" data-slot="before"></label></div>
+            <div class="img-pick-row"><img id="thumb-before" class="img-thumb" alt=""><button class="btn-small regen-btn" type="button" data-regen="before">BEFORE AI 다시 뽑기</button><button class="btn-small slot-undo-btn" type="button" data-undo="before" disabled style="opacity:0.45;">↩️ 되돌리기</button><button class="btn-small slot-redo-btn" type="button" data-redo="before" disabled style="opacity:0.45;">↪️ 앞으로가기</button><label class="file-label">직접 넣기<input type="file" accept="image/*" data-slot="before"></label></div>
             <div class="field"><input id="ed-before-cap" type="text" placeholder="BEFORE 문구 (기본: 사용 전)"></div>
-            <div class="img-pick-row"><img id="thumb-after" class="img-thumb" alt=""><button class="btn-small regen-btn" type="button" data-regen="after">AFTER AI 다시 뽑기</button><label class="file-label">직접 넣기<input type="file" accept="image/*" data-slot="after"></label></div>
+            <div class="img-pick-row"><img id="thumb-after" class="img-thumb" alt=""><button class="btn-small regen-btn" type="button" data-regen="after">AFTER AI 다시 뽑기</button><button class="btn-small slot-undo-btn" type="button" data-undo="after" disabled style="opacity:0.45;">↩️ 되돌리기</button><button class="btn-small slot-redo-btn" type="button" data-redo="after" disabled style="opacity:0.45;">↪️ 앞으로가기</button><label class="file-label">직접 넣기<input type="file" accept="image/*" data-slot="after"></label></div>
             <div class="field"><input id="ed-after-cap" type="text" placeholder="AFTER 문구 (기본: 사용 후)"></div>
           </div>
         </div>
@@ -392,10 +415,10 @@
               <option value="none">없음 (DETAIL 생략)</option>
             </select>
           </div>
-          <div class="img-pick-row" data-drow="1"><img id="thumb-d1" class="img-thumb" alt=""><button class="btn-small regen-btn" type="button" data-regen="d1">디테일 1 AI 다시 뽑기</button><label class="file-label">직접 넣기<input type="file" accept="image/*" data-slot="d1"></label></div>
-          <div class="img-pick-row" data-drow="2"><img id="thumb-d2" class="img-thumb" alt=""><button class="btn-small regen-btn" type="button" data-regen="d2">디테일 2 AI 다시 뽑기</button><label class="file-label">직접 넣기<input type="file" accept="image/*" data-slot="d2"></label></div>
-          <div class="img-pick-row" data-drow="3"><img id="thumb-d3" class="img-thumb" alt=""><button class="btn-small regen-btn" type="button" data-regen="d3">디테일 3 AI 다시 뽑기</button><label class="file-label">직접 넣기<input type="file" accept="image/*" data-slot="d3"></label></div>
-          <div class="img-pick-row" data-drow="4" style="display:none;"><img id="thumb-d4" class="img-thumb" alt=""><button class="btn-small regen-btn" type="button" data-regen="d4">디테일 4 AI 다시 뽑기</button><label class="file-label">직접 넣기<input type="file" accept="image/*" data-slot="d4"></label></div>
+          <div class="img-pick-row" data-drow="1"><img id="thumb-d1" class="img-thumb" alt=""><button class="btn-small regen-btn" type="button" data-regen="d1">디테일 1 AI 다시 뽑기</button><button class="btn-small slot-undo-btn" type="button" data-undo="d1" disabled style="opacity:0.45;">↩️ 되돌리기</button><button class="btn-small slot-redo-btn" type="button" data-redo="d1" disabled style="opacity:0.45;">↪️ 앞으로가기</button><label class="file-label">직접 넣기<input type="file" accept="image/*" data-slot="d1"></label></div>
+          <div class="img-pick-row" data-drow="2"><img id="thumb-d2" class="img-thumb" alt=""><button class="btn-small regen-btn" type="button" data-regen="d2">디테일 2 AI 다시 뽑기</button><button class="btn-small slot-undo-btn" type="button" data-undo="d2" disabled style="opacity:0.45;">↩️ 되돌리기</button><button class="btn-small slot-redo-btn" type="button" data-redo="d2" disabled style="opacity:0.45;">↪️ 앞으로가기</button><label class="file-label">직접 넣기<input type="file" accept="image/*" data-slot="d2"></label></div>
+          <div class="img-pick-row" data-drow="3"><img id="thumb-d3" class="img-thumb" alt=""><button class="btn-small regen-btn" type="button" data-regen="d3">디테일 3 AI 다시 뽑기</button><button class="btn-small slot-undo-btn" type="button" data-undo="d3" disabled style="opacity:0.45;">↩️ 되돌리기</button><button class="btn-small slot-redo-btn" type="button" data-redo="d3" disabled style="opacity:0.45;">↪️ 앞으로가기</button><label class="file-label">직접 넣기<input type="file" accept="image/*" data-slot="d3"></label></div>
+          <div class="img-pick-row" data-drow="4" style="display:none;"><img id="thumb-d4" class="img-thumb" alt=""><button class="btn-small regen-btn" type="button" data-regen="d4">디테일 4 AI 다시 뽑기</button><button class="btn-small slot-undo-btn" type="button" data-undo="d4" disabled style="opacity:0.45;">↩️ 되돌리기</button><button class="btn-small slot-redo-btn" type="button" data-redo="d4" disabled style="opacity:0.45;">↪️ 앞으로가기</button><label class="file-label">직접 넣기<input type="file" accept="image/*" data-slot="d4"></label></div>
           <hr style="border:none;border-top:1px solid var(--line);margin:14px 0;">
           <div class="row2">
             <div class="field">
@@ -414,6 +437,8 @@
             <img id="thumb-size2" class="img-thumb" alt="">
             <label class="file-label">SIZE 참고사진(선택)<input type="file" accept="image/*" data-slot-ref="size"></label>
             <button class="btn-small regen-btn" type="button" data-regen="size" style="background:var(--key);color:#fff;">무지 화이트 SIZE AI 생성</button>
+            <button class="btn-small slot-undo-btn" type="button" data-undo="size" disabled style="opacity:0.45;">↩️ 되돌리기</button>
+            <button class="btn-small slot-redo-btn" type="button" data-redo="size" disabled style="opacity:0.45;">↪️ 앞으로가기</button>
             <label class="file-label">완성사진 직접 넣기(무료)<input type="file" accept="image/*" data-slot="size"></label>
           </div>
           <div class="field"><label for="ed-size-note">사이즈 안내 문구</label><input id="ed-size-note" type="text"></div>
@@ -447,9 +472,17 @@
           </div>
           <div class="field"><label for="thumb-extra-prompt">연출 · 주의사항 요청</label><textarea id="thumb-extra-prompt" placeholder="예: 참고 스타일처럼 깔끔한 고클릭 썸네일 느낌으로 하되 배경·글씨 디자인은 완전히 다르게, 하단 소품이 제품 가리지 않게"></textarea></div>
           <div class="img-pick-row">
+            <img id="thumb-orig-preview" class="img-thumb" alt="">
+            <label class="file-label">원본 제품 사진(선택)<input type="file" accept="image/*" id="thumb-orig-input"></label>
             <img id="thumb-style-preview" class="img-thumb" alt="">
-            <label class="file-label">참고 스타일 사진 올리기(선택)<input type="file" accept="image/*" id="thumb-style-input"></label>
+            <label class="file-label">참고 스타일 사진(선택)<input type="file" accept="image/*" id="thumb-style-input"></label>
+          </div>
+          <div class="hint" id="thumb-orig-hint" style="margin-bottom:8px;">원본 미첨부 시 상단 1번 제품 사진이 자동 사용됩니다.</div>
+          <div class="img-pick-row">
             <button id="thumb-gen-btn" class="btn-accent" type="button" style="width:auto;padding:10px 14px;font-size:12px;">1000×1000 대표 썸네일 AI 생성</button>
+            <button class="btn-small" id="thumb-undo-btn" type="button" disabled style="opacity:0.45;">↩️ 되돌리기</button>
+            <button class="btn-small" id="thumb-redo-btn" type="button" disabled style="opacity:0.45;">↪️ 앞으로가기</button>
+            <label class="file-label">완성사진 직접 넣기(무료)<input type="file" accept="image/*" id="thumb-direct-input"></label>
           </div>
           <div id="thumb-status" class="status-box"></div>
           <div style="margin-top:12px;text-align:center;">
@@ -504,6 +537,7 @@
     const srcImages = new Array(10).fill(null); // { mimeType, base64, dataUrl }
     let competitorImages = []; // up to 3 screenshots for copy inspiration only
     const slotImages = {}; // Image objects for hero, p1..p5, d1..d3, size
+    const slotHistory = {}; // { [slot]: { list: string[], idx: number } }
     const detailLayoutEl = document.getElementById("detail-layout");
     const topDetailLayoutEl = document.getElementById("top-detail-layout");
     const savedDl = localStorage.getItem(KEY_STORE + "detailLayout") || "1+2";
@@ -695,23 +729,45 @@
       card.className = "slot-card";
       card.dataset.pcard = String(i);
       card.innerHTML = `
-        <div class="slot-head"><strong>POINT. ${pad2(i)}</strong><div style="display:flex;gap:5px;align-items:center;"><button type="button" class="btn-small regen-desc-btn" data-desc-idx="${i}" style="padding:3px 8px;font-size:11px;background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0;border-radius:6px;cursor:pointer;">✏️ 제목에 맞춰 설명만</button><button type="button" class="btn-small regen-copy-btn" data-copy-idx="${i}" style="padding:3px 8px;font-size:11px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:6px;cursor:pointer;">🔄 문구만 새로 뽑기</button><span class="fold-arrow">▼</span></div></div>
-        <div class="field"><label>대제목</label><input type="text" id="ed-p${i}-title"></div>
-        <div class="field"><label>설명 (2줄)</label><textarea id="ed-p${i}-desc"></textarea></div>
-        <div class="img-pick-row">
-          <img id="thumb-p${i}" class="img-thumb" alt="">
-          <select class="mood-sel" data-mood-slot="p${i}" style="width:auto;min-height:38px;padding:6px 10px;font-size:12px;"></select>
-          <select class="qty-sel" data-qty-slot="p${i}" style="width:auto;min-height:38px;padding:6px 8px;font-size:12px;"></select>
+        <div class="slot-head" style="align-items:flex-start;">
+          <strong style="padding-top:3px;">POINT. ${pad2(i)}</strong>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+            <div style="display:flex;gap:5px;align-items:center;">
+              <button type="button" class="btn-small regen-desc-btn" data-desc-idx="${i}" style="padding:3px 8px;font-size:11px;background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0;border-radius:6px;cursor:pointer;">✏️ 제목에 맞춰 설명만</button>
+              <button type="button" class="btn-small regen-copy-btn" data-copy-idx="${i}" style="padding:3px 8px;font-size:11px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:6px;cursor:pointer;">🔄 문구만 새로 뽑기</button>
+              <span class="fold-arrow">▼</span>
+            </div>
+            <div style="display:flex;gap:5px;align-items:center;">
+              <button type="button" class="btn-small slot-undo-btn" data-undo="p${i}" disabled style="padding:3px 8px;font-size:11px;opacity:0.45;">↩️ 되돌리기</button>
+              <button type="button" class="btn-small slot-redo-btn" data-redo="p${i}" disabled style="opacity:0.45;padding:3px 8px;font-size:11px;">↪️ 앞으로가기</button>
+            </div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 142px;gap:12px;align-items:start;">
+          <div>
+            <div class="field"><label>대제목</label><input type="text" id="ed-p${i}-title"></div>
+            <div class="field" style="margin-bottom:0;"><label>설명 (2줄)</label><textarea id="ed-p${i}-desc"></textarea></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;align-items:stretch;">
+            <div style="position:relative;width:100%;height:112px;border:1px dashed #cbd5e1;border-radius:10px;background:#f8fafc;display:flex;align-items:center;justify-content:center;overflow:hidden;">
+              <img id="thumb-p${i}" style="width:100%;height:100%;object-fit:cover;display:none;" alt="" title="현재 적용된 완성 이미지">
+              <span id="empty-p${i}" style="font-size:11px;color:#94a3b8;text-align:center;line-height:1.35;padding:6px;">완성 이미지<br>미리보기</span>
+            </div>
+            <label class="file-label" style="text-align:center;justify-content:center;background:#fff7ed;color:#c2410c;border:1px solid #fdba74;font-weight:700;padding:7px 8px;font-size:11px;">완성사진 직접 넣기(무료)<input type="file" accept="image/*" data-slot="p${i}"></label>
+          </div>
+        </div>
+        <div class="img-pick-row" style="margin-top:10px;">
+          <img id="ref-thumb-p${i}" class="img-thumb" alt="" title="올린 참고사진">
           <label class="file-label">참고사진 올리기(선택)<input type="file" accept="image/*" data-slot-ref="p${i}"></label>
-          <button class="btn-small regen-btn" type="button" data-regen="p${i}" style="background:var(--key);color:#fff;">선택 무드·사진으로 AI 뽑기</button>
-          <label class="file-label">완성사진 직접 넣기(무료)<input type="file" accept="image/*" data-slot="p${i}"></label>
+          <select class="mood-sel" data-mood-slot="p${i}" style="width:auto;min-height:38px;padding:6px 10px;font-size:12px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;font-weight:600;cursor:pointer;"></select>
+          <button class="btn-small regen-btn" type="button" data-regen="p${i}" style="background:var(--key);color:#fff;">P${i} 무드·사진으로 뽑기</button>
         </div>
         <div class="hint" id="ref-hint-p${i}" style="margin-bottom:6px;">참고사진: 상단 공용 사진 사용 중</div>
         <div class="field"><input type="text" class="custom-mood-in" data-custom-slot="p${i}" placeholder="직접 연출 요청 (비워두면 선택 무드/자동 적용)"></div>
       `;
       pointsEditor.appendChild(card);
       card.querySelector(".slot-head").addEventListener("click", e => {
-        if (e.target.closest(".regen-copy-btn") || e.target.closest(".regen-desc-btn")) return;
+        if (e.target.closest(".regen-copy-btn") || e.target.closest(".regen-desc-btn") || e.target.closest(".slot-undo-btn") || e.target.closest(".slot-redo-btn")) return;
         card.classList.toggle("collapsed");
       });
     }
@@ -822,17 +878,6 @@
       sel.value = localStorage.getItem(KEY_STORE + "mood_" + slot) || "auto";
       sel.addEventListener("change", () => localStorage.setItem(KEY_STORE + "mood_" + slot, sel.value));
     });
-    const QTY_OPTS = [["auto", "개수: 자동"], ["1", "1개"], ["2", "2개"], ["3", "3개"], ["4", "4개"], ["5", "5개"], ["6", "6개"], ["10", "10개"]];
-    document.querySelectorAll(".qty-sel").forEach(sel => {
-      QTY_OPTS.forEach(([v, lbl]) => {
-        const opt = document.createElement("option");
-        opt.value = v; opt.textContent = lbl;
-        sel.appendChild(opt);
-      });
-      const slot = sel.dataset.qtySlot;
-      sel.value = localStorage.getItem(KEY_STORE + "qty_" + slot) || "auto";
-      sel.addEventListener("change", () => localStorage.setItem(KEY_STORE + "qty_" + slot, sel.value));
-    });
     document.querySelectorAll(".custom-mood-in").forEach(inp => {
       const slot = inp.dataset.customSlot;
       inp.value = localStorage.getItem(KEY_STORE + "custom_mood_" + slot) || "";
@@ -900,15 +945,12 @@
       const keepRule = specPrefix + "CRITICAL: Output MUST be ONE SINGLE FULL-FRAME PHOTOGRAPH ONLY—NEVER create a split-screen, 2-panel, 3-panel, grid, or collage image (even if the reference image has multiple panels/collages, extract and compose ONLY ONE unified single scene without white borders or dividing lines). Keep the exact product design, material, texture, proportions, and thickness from the reference photo consistent (unless overridden by SELLER OVERRIDE above, e.g., changing the product color to white/ivory), while FREELY changing camera angle, zoom level, pose, and real-life usage/action context as described below. " + textRule + "ALWAYS include a natural, stylish real-world or editorial background that LOGICALLY MATCHES the product's actual category and use case (for example: fishing gear on a clean hobby/tackle workbench, wooden dock, or outdoor gear table; tools in a clean workshop; NEVER place non-kitchen items like fishing gear or tools in a kitchen with vegetables/food!). Keep colors vibrant, crisp, fresh, and naturally bright—NO gloomy, dim, or muddy dark tones, and NO artificial sunflare or lens flare. ";
       const selEl = document.querySelector(`.mood-sel[data-mood-slot="${slot}"]`);
       const chosenMood = selEl ? selEl.value : "auto";
-      const qtyEl = document.querySelector(`.qty-sel[data-qty-slot="${slot}"]`);
-      const qtyVal = qtyEl ? qtyEl.value : "auto";
       const baseScene = chosenMood === "custom_only"
         ? ""
         : ((chosenMood !== "auto" && MOOD_PRESETS[chosenMood])
           ? MOOD_PRESETS[chosenMood].prompt
           : slotPrompts[slot]);
       let finalP = keepRule + (baseScene ? baseScene + ". " : "");
-      if (qtyVal !== "auto") finalP += `QUANTITY REQUIREMENT: Show EXACTLY ${qtyVal} identical pieces of this product (all the exact same size) arranged naturally in the scene. `;
       if (globalSpec) finalP += `GLOBAL PRODUCT SPEC & COUNT RULE: ${globalSpec}. `;
       if (customTxt) finalP += `IMPORTANT SLOT REQUIREMENT: ${customTxt}`;
       return finalP;
@@ -1050,6 +1092,8 @@
         reader.onload = () => {
           const dataUrl = reader.result;
           slotRefImages[slot] = { mimeType: file.type || "image/jpeg", base64: dataUrl.split(",")[1], dataUrl };
+          const rThumb = document.getElementById("ref-thumb-" + slot);
+          if (rThumb) rThumb.src = dataUrl;
           const hint = document.getElementById("ref-hint-" + slot);
           if (hint) hint.textContent = `참고사진: 전용 사진 적용됨 (${file.name})`;
         };
@@ -1162,12 +1206,35 @@
       });
     }
 
-    function setSlotDataUrl(slot, dataUrl) {
+    function syncHistoryButtons(slot) {
+      const h = slotHistory[slot];
+      const uBtn = document.querySelector(`.slot-undo-btn[data-undo="${slot}"]`);
+      const rBtn = document.querySelector(`.slot-redo-btn[data-redo="${slot}"]`);
+      const canUndo = Boolean(h && h.idx > 0);
+      const canRedo = Boolean(h && h.idx < h.list.length - 1);
+      if (uBtn) { uBtn.disabled = !canUndo; uBtn.style.opacity = canUndo ? "1" : "0.45"; }
+      if (rBtn) { rBtn.disabled = !canRedo; rBtn.style.opacity = canRedo ? "1" : "0.45"; }
+    }
+
+    function setSlotDataUrl(slot, dataUrl, opts = {}) {
+      if (!opts.skipHistory) {
+        if (!slotHistory[slot]) slotHistory[slot] = { list: [], idx: -1 };
+        const h = slotHistory[slot];
+        if (h.list[h.idx] !== dataUrl) {
+          h.list = h.list.slice(0, h.idx + 1);
+          h.list.push(dataUrl);
+          if (h.list.length > 10) h.list.shift();
+          h.idx = h.list.length - 1;
+        }
+        syncHistoryButtons(slot);
+      }
       const img = new Image();
       img.onload = () => {
         slotImages[slot] = img;
         const th = document.getElementById("thumb-" + slot);
-        if (th) th.src = dataUrl;
+        if (th) { th.src = dataUrl; th.style.display = "block"; }
+        const emp = document.getElementById("empty-" + slot);
+        if (emp) emp.style.display = "none";
         if (slot === "size") {
           const th2 = document.getElementById("thumb-size2");
           if (th2) th2.src = dataUrl;
@@ -1178,6 +1245,30 @@
       };
       img.src = dataUrl;
     }
+
+    document.querySelectorAll(".slot-undo-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const slot = btn.dataset.undo;
+        const h = slotHistory[slot];
+        if (!h || h.idx <= 0) return;
+        h.idx -= 1;
+        syncHistoryButtons(slot);
+        setSlotDataUrl(slot, h.list[h.idx], { skipHistory: true });
+        setStatus("ai-status", `↩️ ${slot === "hero" ? "인트로" : slot.toUpperCase()} 직전 사진으로 되돌렸어요!`, "ok");
+      });
+    });
+
+    document.querySelectorAll(".slot-redo-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const slot = btn.dataset.redo;
+        const h = slotHistory[slot];
+        if (!h || h.idx >= h.list.length - 1) return;
+        h.idx += 1;
+        syncHistoryButtons(slot);
+        setSlotDataUrl(slot, h.list[h.idx], { skipHistory: true });
+        setStatus("ai-status", `↪️ ${slot === "hero" ? "인트로" : slot.toUpperCase()} 다음 사진으로 다시 적용했어요!`, "ok");
+      });
+    });
 
     function setStatus(id, msg, type = "") {
       const el = document.getElementById(id);
@@ -1513,6 +1604,7 @@ JSON 스키마:
         }
       }
       Object.keys(slotImages).forEach(k => delete slotImages[k]);
+      Object.keys(slotHistory).forEach(k => { delete slotHistory[k]; syncHistoryButtons(k); });
       Object.keys(slotRefImages).forEach(k => delete slotRefImages[k]);
       Object.keys(slotPrompts).forEach(k => delete slotPrompts[k]);
       Object.keys(slotRefMap).forEach(k => delete slotRefMap[k]);
@@ -1533,7 +1625,6 @@ JSON 스키마:
         });
       } catch {}
       document.querySelectorAll(".mood-sel").forEach(s => { s.value = "auto"; });
-      document.querySelectorAll(".qty-sel").forEach(s => { s.value = "auto"; });
       if (topPointCountEl) { topPointCountEl.value = "5"; syncPointRows(); }
       fieldMap.forEach(([id, key]) => {
         const el = document.getElementById(id);
@@ -1672,16 +1763,20 @@ JSON 스키마:
         const apiKey = apiKeyEl.value.trim();
         const activeSrcs = srcImages.filter(Boolean);
         if (!apiKey || activeSrcs.length === 0) return setStatus("ai-status", "API 키와 제품 사진 1장 이상이 필요해요.", "err");
+        const origLabel = btn.textContent;
+        const slotLabel = slot === "hero" ? "인트로" : slot.toUpperCase();
         btn.disabled = true;
+        btn.textContent = `${slotLabel} AI 뽑는 중...`;
         try {
-          setStatus("ai-status", `${slot.toUpperCase()} 이미지 다시 생성 중...`);
+          setStatus("ai-status", `${slotLabel} 이미지 다시 생성 중...`);
           const dataUrl = await generateSlotImage(apiKey, resolvePrompt(slot), resolveRefSrcs(slot, activeSrcs));
           setSlotDataUrl(slot, dataUrl);
-          setStatus("ai-status", `${slot.toUpperCase()} 이미지 교체 완료!`, "ok");
+          setStatus("ai-status", `${slotLabel} 이미지 교체 완료! (마음에 안 들면 ↩️ 되돌리기 가능)`, "ok");
         } catch (err) {
           setStatus("ai-status", "오류: " + err.message, "err");
         } finally {
           btn.disabled = false;
+          btn.textContent = origLabel;
         }
       });
     });
@@ -1770,8 +1865,73 @@ JSON 스키마:
     renderPreview();
 
     // Coupang 1000x1000 Main Thumbnail Generator
+    let thumbOrigRef = null;
     let thumbStyleRef = null;
     let thumbResultImg = null;
+    const thumbHistory = { list: [], idx: -1 };
+    function syncThumbHistoryBtns() {
+      const u = document.getElementById("thumb-undo-btn");
+      const r = document.getElementById("thumb-redo-btn");
+      const canU = thumbHistory.idx > 0;
+      const canR = thumbHistory.idx < thumbHistory.list.length - 1;
+      if (u) { u.disabled = !canU; u.style.opacity = canU ? "1" : "0.45"; }
+      if (r) { r.disabled = !canR; r.style.opacity = canR ? "1" : "0.45"; }
+    }
+    function setThumbResultUrl(dataUrl, skipHistory = false) {
+      if (!skipHistory && thumbHistory.list[thumbHistory.idx] !== dataUrl) {
+        thumbHistory.list = thumbHistory.list.slice(0, thumbHistory.idx + 1);
+        thumbHistory.list.push(dataUrl);
+        if (thumbHistory.list.length > 10) thumbHistory.list.shift();
+        thumbHistory.idx = thumbHistory.list.length - 1;
+        syncThumbHistoryBtns();
+      }
+      const im = new Image();
+      im.onload = () => {
+        thumbResultImg = im;
+        const resEl = document.getElementById("thumb-main-result");
+        resEl.src = dataUrl; resEl.style.display = "block";
+        document.getElementById("export-main-btn").style.display = "block";
+        document.getElementById("export-main-folder-btn").style.display = "block";
+      };
+      im.src = dataUrl;
+    }
+    document.getElementById("thumb-undo-btn").addEventListener("click", () => {
+      if (thumbHistory.idx <= 0) return;
+      thumbHistory.idx -= 1;
+      syncThumbHistoryBtns();
+      setThumbResultUrl(thumbHistory.list[thumbHistory.idx], true);
+      setStatus("thumb-status", "↩️ 직전 대표 썸네일로 되돌렸어요!", "ok");
+    });
+    document.getElementById("thumb-redo-btn").addEventListener("click", () => {
+      if (thumbHistory.idx >= thumbHistory.list.length - 1) return;
+      thumbHistory.idx += 1;
+      syncThumbHistoryBtns();
+      setThumbResultUrl(thumbHistory.list[thumbHistory.idx], true);
+      setStatus("thumb-status", "↪️ 다음 대표 썸네일로 다시 적용했어요!", "ok");
+    });
+    document.getElementById("thumb-orig-input").addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        const dataUrl = r.result;
+        thumbOrigRef = { mimeType: file.type || "image/jpeg", base64: dataUrl.split(",")[1], dataUrl };
+        document.getElementById("thumb-orig-preview").src = dataUrl;
+        const h = document.getElementById("thumb-orig-hint");
+        if (h) h.textContent = `전용 원본 적용됨: ${file.name}`;
+      };
+      r.readAsDataURL(file);
+    });
+    document.getElementById("thumb-direct-input").addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        setThumbResultUrl(r.result);
+        setStatus("thumb-status", "완성된 대표 썸네일을 직접 넣었어요!", "ok");
+      };
+      r.readAsDataURL(file);
+    });
     document.getElementById("thumb-style-input").addEventListener("change", e => {
       const file = e.target.files[0];
       if (!file) return;
@@ -1787,30 +1947,26 @@ JSON 스키마:
     document.getElementById("thumb-gen-btn").addEventListener("click", async () => {
       const apiKey = apiKeyEl.value.trim();
       const activeSrcs = srcImages.filter(Boolean);
+      const origSrc = thumbOrigRef || activeSrcs[0];
       const mainTxt = document.getElementById("thumb-main-txt").value.trim() || inName.value.trim();
       const subTxt = document.getElementById("thumb-sub-txt").value.trim();
       const extra = document.getElementById("thumb-extra-prompt").value.trim();
       if (!apiKey) return setStatus("thumb-status", `먼저 ${providerEl.value === "openai" ? "OpenAI" : "Gemini"} API 키를 입력해 주세요.`, "err");
-      if (activeSrcs.length === 0) return setStatus("thumb-status", "상단 제품 사진을 최소 1장 이상 올려주세요.", "err");
+      if (!origSrc) return setStatus("thumb-status", "대표 썸네일용 원본 제품 사진(또는 상단 제품 사진 1장)을 올려주세요.", "err");
       if (!mainTxt) return setStatus("thumb-status", "메인 문구(또는 상품명)를 입력해 주세요.", "err");
 
       const btn = document.getElementById("thumb-gen-btn");
       btn.disabled = true;
       try {
         setStatus("thumb-status", "1000×1000 대표 썸네일 생성 중...");
-        const refs = thumbStyleRef ? [activeSrcs[0], thumbStyleRef] : [activeSrcs[0]];
-        const prompt = `Create a high-CTR 1:1 square Coupang e-commerce main thumbnail image. Image 1 is the EXACT product—keep its shape, material, and proportions completely unchanged and prominent in the center. ${thumbStyleRef ? "Image 2 is ONLY a loose layout/typography mood inspiration—use a COMPLETELY DIFFERENT background, color scheme, and text styling so it does NOT look copied." : ""} Place bold, clean Korean headline text "${mainTxt}" near the top with strong readable outline.${subTxt ? ` Place a clean feature badge "${subTxt}" in the bottom-left corner.` : ""} Do NOT cover the product with props at the bottom corners. ${extra ? "Extra instructions: " + extra : ""}`;
+        const refs = thumbStyleRef ? [origSrc, thumbStyleRef] : [origSrc];
+        const styleRule = thumbStyleRef
+          ? "Image 2 is ONLY a loose layout/typography mood inspiration—use a COMPLETELY DIFFERENT background, color scheme, and text styling so it does NOT look copied."
+          : "TYPOGRAPHY STYLE: Render the Korean headline in a chunky, rounded, bubbly, high-impact e-commerce 3D sticker font (like popular Korean Coupang thumbnails) with a thick dark brown/black inner outline, a crisp outer white sticker border, subtle glossy top highlights, and bright cheerful pop colors (e.g. vivid yellow/lime/sky or vibrant colors matching the product).";
+        const prompt = `Create a high-CTR 1:1 square Coupang e-commerce main thumbnail image. Image 1 is the EXACT product—keep its shape, material, and proportions completely unchanged and prominent in the center. ${styleRule} SAFE MARGIN RULE: Keep generous clear margins (at least 8-10% padding away from all top, bottom, left, and right outer edges)—NEVER let any text, headline, or badge touch or sit flush against the image edges. Place the large, bold, rounded Korean headline text "${mainTxt}" across the upper area with comfortable top/side margins.${subTxt ? ` Place a clean, rounded, eye-catching feature badge "${subTxt}" in the bottom-left area with comfortable left/bottom margins away from the border.` : ""} Do NOT add circular callout zoom bubbles unless requested, and do NOT cover the product with props at the bottom corners. ${extra ? "Extra instructions: " + extra : ""}`;
         const dataUrl = await generateSlotImage(apiKey, prompt, refs);
-        const im = new Image();
-        im.onload = () => {
-          thumbResultImg = im;
-          const resEl = document.getElementById("thumb-main-result");
-          resEl.src = dataUrl; resEl.style.display = "block";
-          document.getElementById("export-main-btn").style.display = "block";
-          document.getElementById("export-main-folder-btn").style.display = "block";
-          setStatus("thumb-status", "대표 썸네일 생성 완료!", "ok");
-        };
-        im.src = dataUrl;
+        setThumbResultUrl(dataUrl);
+        setStatus("thumb-status", "대표 썸네일 생성 완료! (마음에 안 들면 ↩️ 되돌리기 가능)", "ok");
       } catch (err) {
         setStatus("thumb-status", "오류: " + err.message, "err");
       } finally {
@@ -2170,6 +2326,7 @@ JSON 스키마:
       }
 
       Object.keys(slotImages).forEach(k => delete slotImages[k]);
+      Object.keys(slotHistory).forEach(k => { delete slotHistory[k]; syncHistoryButtons(k); });
       document.querySelectorAll(".img-thumb").forEach(im => { im.removeAttribute("src"); });
       const slots = data.slotImages || {};
       Object.keys(slots).forEach(k => {
