@@ -106,7 +106,7 @@
     }
     .pv-hero { padding: 32px 20px 28px; text-align: center; background: #FFFFFF; }
     .pv-badge {
-      display: inline-block; background: linear-gradient(90deg, var(--theme-dark), var(--theme)); color: #FFFFFF;
+      display: inline-block; background: var(--theme); color: #FFFFFF;
       font-size: 12px; font-weight: 700; padding: 7px 16px; border-radius: 999px; margin-bottom: 14px;
     }
     .pv-title { font-size: 30px; font-weight: 800; letter-spacing: -0.03em; margin: 0 0 36px; }
@@ -115,7 +115,7 @@
     .pv-eyebrow { font-size: 12px; font-weight: 800; letter-spacing: 0.12em; color: var(--theme); margin-bottom: 10px; }
     .pv-check-q { font-size: 20px; font-weight: 800; margin: 0 0 12px; line-height: 1.35; white-space: pre-line; }
     .pv-check-pill {
-      display: inline-block; background: linear-gradient(90deg, var(--theme), var(--theme-dark)); color: #FFFFFF;
+      display: inline-block; background: var(--theme); color: #FFFFFF;
       font-size: 13px; font-weight: 700; padding: 7px 16px; border-radius: 999px; margin-bottom: 20px;
     }
     .pv-check-list { display: flex; flex-direction: column; gap: 8px; text-align: left; }
@@ -141,7 +141,7 @@
     .pv-detail { padding: 36px 14px 0; text-align: center; }
     .pv-sec-head { font-size: 19px; font-weight: 800; letter-spacing: 0.08em; color: var(--theme); margin: 0 0 36px; display: inline-flex; align-items: center; justify-content: center; position: relative; }
     .pv-point-num { font-size: 18px; font-weight: 800; letter-spacing: 0.04em; color: var(--theme); margin-bottom: 8px; display: inline-flex; align-items: center; justify-content: center; position: relative; }
-    .pv-eyebrow { font-size: 15px; font-weight: 800; letter-spacing: 0.08em; color: var(--theme); margin-bottom: 10px; display: inline-flex; align-items: center; justify-content: center; position: relative; }
+    .pv-eyebrow { font-size: 18px; font-weight: 800; letter-spacing: 0.04em; color: var(--theme); margin-bottom: 10px; display: inline-flex; align-items: center; justify-content: center; position: relative; }
     .pv-check-lbl { font-size: 15px; font-weight: 800; letter-spacing: 0.08em; color: var(--theme); margin-bottom: 10px; display: inline-flex; align-items: center; justify-content: center; position: relative; }
     .card.sec-card-collapsed > *:not(.sec-card-head) { display: none !important; }
     .card.sec-card-collapsed > .sec-card-head { margin-bottom: 0 !important; }
@@ -171,7 +171,7 @@
     .lbl-chip-pv.pv-pill { background: var(--theme); color: #fff; border-radius: 999px; }
     .lbl-chip-pv.pv-soft { background: var(--theme-soft); color: var(--theme); border: 1px solid var(--theme); border-radius: 5px; }
     .lbl-chip-pv.pv-lines::before, .lbl-chip-pv.pv-lines::after { content: ""; display: inline-block; width: 9px; height: 1.5px; background: var(--theme); margin: 0 4px; border-radius: 2px; }
-    .lbl-chip-pv.pv-darkbox { background: #1F2937; color: #fff; border-radius: 2px; }
+    .lbl-chip-pv.pv-darkbox { background: var(--theme); color: #fff; border-radius: 2px; }
     .lbl-chip-pv.pv-highlight { background: linear-gradient(transparent 52%, var(--theme-soft) 52%); padding: 0 4px; }
     .lbl-chip-pv.pv-watermark { z-index: 1; }
     .lbl-chip-pv.pv-watermark::before { content: "01"; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -55%); font-size: 20px; font-weight: 900; color: var(--theme-soft); z-index: -1; line-height: 1; }
@@ -179,36 +179,27 @@
     .lbl-chip-pv.pv-dots::before, .lbl-chip-pv.pv-dots::after { content: ""; display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: var(--theme); margin: 0 4px; }
     .lbl-chip-pv.pv-wave { z-index: 1; }
     .lbl-chip-pv.pv-wave::before { content: ""; position: absolute; left: 0; right: 0; top: 56%; transform: translateY(-50%); height: 9px; background: var(--theme-soft); border-radius: 999px; z-index: -1; clip-path: polygon(0% 30%, 15% 5%, 35% 40%, 55% 8%, 75% 42%, 92% 10%, 100% 32%, 100% 92%, 82% 72%, 62% 100%, 42% 70%, 22% 96%, 0% 74%); }
-    /* 10 label styles (applies uniformly to CHECK POINT / BEFORE & AFTER / POINT / DETAIL / SIZE) */
+    /* 10 label styles (applies to POINT / DETAIL / SIZE; CHECK POINT stays plain text) */
     #preview-shell.lbl-pill .pv-point-num,
-    #preview-shell.lbl-pill .pv-sec-head,
-    #preview-shell.lbl-pill .pv-eyebrow { background: var(--theme); color: #fff; padding: 6px 20px; border-radius: 999px; }
+    #preview-shell.lbl-pill .pv-sec-head { background: var(--theme); color: #fff; padding: 6px 20px; border-radius: 999px; }
     #preview-shell.lbl-soft .pv-point-num,
-    #preview-shell.lbl-soft .pv-sec-head,
-    #preview-shell.lbl-soft .pv-eyebrow { background: var(--theme-soft); color: var(--theme); border: 1.5px solid var(--theme); padding: 5px 18px; border-radius: 9px; }
+    #preview-shell.lbl-soft .pv-sec-head { background: var(--theme-soft); color: var(--theme); border: 1.5px solid var(--theme); padding: 5px 18px; border-radius: 9px; }
     #preview-shell.lbl-lines .pv-point-num::before, #preview-shell.lbl-lines .pv-point-num::after,
-    #preview-shell.lbl-lines .pv-sec-head::before, #preview-shell.lbl-lines .pv-sec-head::after,
-    #preview-shell.lbl-lines .pv-eyebrow::before, #preview-shell.lbl-lines .pv-eyebrow::after { content: ""; display: inline-block; width: 28px; height: 2px; background: var(--theme); margin: 0 10px; border-radius: 2px; }
+    #preview-shell.lbl-lines .pv-sec-head::before, #preview-shell.lbl-lines .pv-sec-head::after { content: ""; display: inline-block; width: 28px; height: 2px; background: var(--theme); margin: 0 10px; border-radius: 2px; }
     #preview-shell.lbl-darkbox .pv-point-num,
-    #preview-shell.lbl-darkbox .pv-sec-head,
-    #preview-shell.lbl-darkbox .pv-eyebrow { background: #1F2937; color: #fff; padding: 6px 18px; border-radius: 2px; }
+    #preview-shell.lbl-darkbox .pv-sec-head { background: var(--theme); color: #fff; padding: 6px 18px; border-radius: 2px; }
     #preview-shell.lbl-highlight .pv-point-num,
-    #preview-shell.lbl-highlight .pv-sec-head,
-    #preview-shell.lbl-highlight .pv-eyebrow { background: linear-gradient(transparent 52%, var(--theme-soft) 52%); padding: 0 10px; }
+    #preview-shell.lbl-highlight .pv-sec-head { background: linear-gradient(transparent 52%, var(--theme-soft) 52%); padding: 0 10px; }
     #preview-shell.lbl-watermark .pv-point-num { z-index: 1; padding: 8px 12px 2px; }
     #preview-shell.lbl-watermark .pv-point-num::before { content: attr(data-num); position: absolute; left: 50%; top: 50%; transform: translate(-50%, -60%); font-size: 46px; font-weight: 900; color: var(--theme-soft); z-index: -1; line-height: 1; pointer-events: none; letter-spacing: 0; }
     #preview-shell.lbl-chamfer .pv-point-num,
-    #preview-shell.lbl-chamfer .pv-sec-head,
-    #preview-shell.lbl-chamfer .pv-eyebrow { background: var(--theme); color: #fff; padding: 6px 22px; clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+    #preview-shell.lbl-chamfer .pv-sec-head { background: var(--theme); color: #fff; padding: 6px 22px; clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
     #preview-shell.lbl-dots .pv-point-num::before, #preview-shell.lbl-dots .pv-point-num::after,
-    #preview-shell.lbl-dots .pv-sec-head::before, #preview-shell.lbl-dots .pv-sec-head::after,
-    #preview-shell.lbl-dots .pv-eyebrow::before, #preview-shell.lbl-dots .pv-eyebrow::after { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--theme); margin: 0 9px; }
+    #preview-shell.lbl-dots .pv-sec-head::before, #preview-shell.lbl-dots .pv-sec-head::after { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--theme); margin: 0 9px; }
     #preview-shell.lbl-wave .pv-point-num,
-    #preview-shell.lbl-wave .pv-sec-head,
-    #preview-shell.lbl-wave .pv-eyebrow { padding: 4px 20px; z-index: 1; }
+    #preview-shell.lbl-wave .pv-sec-head { padding: 4px 20px; z-index: 1; }
     #preview-shell.lbl-wave .pv-point-num::before,
-    #preview-shell.lbl-wave .pv-sec-head::before,
-    #preview-shell.lbl-wave .pv-eyebrow::before { content: ""; position: absolute; left: 0; right: 0; top: 56%; transform: translateY(-50%); height: 14px; background: var(--theme-soft); border-radius: 999px; z-index: -1; clip-path: polygon(0% 30%, 15% 5%, 35% 40%, 55% 8%, 75% 42%, 92% 10%, 100% 32%, 100% 92%, 82% 72%, 62% 100%, 42% 70%, 22% 96%, 0% 74%); }
+    #preview-shell.lbl-wave .pv-sec-head::before { content: ""; position: absolute; left: 0; right: 0; top: 56%; transform: translateY(-50%); height: 14px; background: var(--theme-soft); border-radius: 999px; z-index: -1; clip-path: polygon(0% 30%, 15% 5%, 35% 40%, 55% 8%, 75% 42%, 92% 10%, 100% 32%, 100% 92%, 82% 72%, 62% 100%, 42% 70%, 22% 96%, 0% 74%); }
     .color-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .swatch {
       width: 34px; height: 34px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; padding: 0;
@@ -435,7 +426,7 @@
                 <option value="pill">2. 둥근 알약 배지</option>
                 <option value="soft">3. 연한 박스 태그</option>
                 <option value="lines">4. 양쪽 가로선</option>
-                <option value="darkbox">5. 직각 블랙 박스</option>
+                <option value="darkbox">5. 직각 컬러 박스</option>
                 <option value="highlight">6. 형광펜 하이라이트</option>
                 <option value="watermark">7. 큰 워터마크 숫자</option>
                 <option value="chamfer">8. 각진 슬림 배지</option>
@@ -448,7 +439,7 @@
               <button type="button" class="lbl-chip" data-lbl="pill"><span class="lbl-chip-pv pv-pill">POINT. 01</span><span class="lbl-chip-lbl">2. 알약</span></button>
               <button type="button" class="lbl-chip" data-lbl="soft"><span class="lbl-chip-pv pv-soft">POINT. 01</span><span class="lbl-chip-lbl">3. 연한박스</span></button>
               <button type="button" class="lbl-chip" data-lbl="lines"><span class="lbl-chip-pv pv-lines">POINT. 01</span><span class="lbl-chip-lbl">4. 가로선</span></button>
-              <button type="button" class="lbl-chip" data-lbl="darkbox"><span class="lbl-chip-pv pv-darkbox">POINT. 01</span><span class="lbl-chip-lbl">5. 블랙박스</span></button>
+              <button type="button" class="lbl-chip" data-lbl="darkbox"><span class="lbl-chip-pv pv-darkbox">POINT. 01</span><span class="lbl-chip-lbl">5. 컬러박스</span></button>
               <button type="button" class="lbl-chip" data-lbl="highlight"><span class="lbl-chip-pv pv-highlight">POINT. 01</span><span class="lbl-chip-lbl">6. 형광펜</span></button>
               <button type="button" class="lbl-chip" data-lbl="watermark"><span class="lbl-chip-pv pv-watermark">POINT. 01</span><span class="lbl-chip-lbl">7. 워터마크</span></button>
               <button type="button" class="lbl-chip" data-lbl="chamfer"><span class="lbl-chip-pv pv-chamfer">POINT. 01</span><span class="lbl-chip-lbl">8. 각진배지</span></button>
@@ -3067,9 +3058,7 @@ ${globalSpec ? `판매자 공통 요청: "${globalSpec}"` : ""}
       const badge = getVal("edBadge");
       ctx.font = "700 26px Pretendard, Malgun Gothic, sans-serif";
       const bw = ctx.measureText(badge).width + 76;
-      const bGrad = ctx.createLinearGradient((W - bw)/2, 0, (W + bw)/2, 0);
-      bGrad.addColorStop(0, tDark); bGrad.addColorStop(1, tMain);
-      ctx.fillStyle = bGrad;
+      ctx.fillStyle = tMain;
       ctx.beginPath(); ctx.roundRect((W - bw)/2, 64, bw, 58, 29); ctx.fill();
       ctx.fillStyle = "#FFFFFF"; ctx.textAlign = "center"; ctx.fillText(badge, W/2, 102);
 
@@ -3079,8 +3068,8 @@ ${globalSpec ? `판매자 공통 요청: "${globalSpec}"` : ""}
       drawCover("hero", 0, y, W, heroH); y += heroH + heroGap;
       slices.push({ y0: 0, y1: y });
 
-      function drawSectionLabel(text, cx, cy, fontPx, numText) {
-        const st = getLabelStyle();
+      function drawSectionLabel(text, cx, cy, fontPx, numText, forcePlain = false) {
+        const st = forcePlain ? "plain" : getLabelStyle();
         ctx.save();
         ctx.font = `800 ${fontPx}px Pretendard, Malgun Gothic, sans-serif`;
         ctx.textAlign = "center";
@@ -3109,7 +3098,7 @@ ${globalSpec ? `판매자 공통 요청: "${globalSpec}"` : ""}
           ctx.stroke();
         } else if (st === "darkbox") {
           const bx = cx - tw / 2 - 30, by = cy - th / 2 - 13, bw = tw + 60, bh = th + 26;
-          ctx.fillStyle = "#1F2937";
+          ctx.fillStyle = tMain;
           ctx.fillRect(bx, by, bw, bh);
           ctx.fillStyle = "#FFFFFF";
           ctx.fillText(text, cx, cy + 1);
@@ -3165,7 +3154,7 @@ ${globalSpec ? `판매자 공통 요청: "${globalSpec}"` : ""}
       if (midMode === "checkpoint") {
         const sy0 = y;
         ctx.fillStyle = tSoft; ctx.fillRect(0, y, W, cpSecH);
-        drawSectionLabel("CHECK POINT", W/2, y + 74, 30, "");
+        drawSectionLabel("CHECK POINT", W/2, y + 74, 36, "", true);
         let qy = y + 144;
         ctx.fillStyle = "#111214"; ctx.font = "800 44px Pretendard, Malgun Gothic, sans-serif";
         qLines.forEach(ql => { ctx.fillText(ql, W/2, qy); qy += 56; });
@@ -3192,7 +3181,7 @@ ${globalSpec ? `판매자 공통 요청: "${globalSpec}"` : ""}
       } else if (midMode === "ba") {
         const sy0 = y;
         ctx.fillStyle = tSoft; ctx.fillRect(0, y, W, cpSecH);
-        drawSectionLabel("BEFORE & AFTER", W/2, y + 72, 30, "");
+        drawSectionLabel("BEFORE & AFTER", W/2, y + 72, 36, "", true);
         let qy = y + 140;
         ctx.fillStyle = "#111214"; ctx.font = "800 44px Pretendard, Malgun Gothic, sans-serif";
         qLines.forEach(ql => { ctx.fillText(ql, W/2, qy); qy += 56; });
