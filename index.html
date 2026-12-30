@@ -177,10 +177,10 @@
       const lock = document.getElementById("app-lock");
       const pw = document.getElementById("lock-pw");
       const err = document.getElementById("lock-err");
-      if (sessionStorage.getItem("cp_ai_unlocked") === "1") { lock.style.display = "none"; return; }
+      if (sessionStorage.getItem("cp_ai_unlocked_7777") === "1") { lock.style.display = "none"; return; }
       const tryUnlock = () => {
-        if (pw.value.trim() === ["0","1","3","1"].join("")) {
-          sessionStorage.setItem("cp_ai_unlocked", "1");
+        if (pw.value.trim() === ["7","7","7","7"].join("")) {
+          sessionStorage.setItem("cp_ai_unlocked_7777", "1");
           lock.style.display = "none";
         } else {
           err.textContent = "비밀번호가 맞지 않습니다.";
@@ -1849,7 +1849,9 @@ ${globalSpec ? `판매자 공통 요청: "${globalSpec}"` : ""}
         const extraMid = edMidMode.value === "ba" ? ["before", "after"] : [];
         const includeSize = Boolean(sizeDimsEl.value.trim() || slotRefImages.size || slotImages.size);
         const pSlots = Array.from({ length: getPointCount() }, (_, i) => `p${i + 1}`);
-        const order = ["hero", ...extraMid, ...pSlots, ...getDetailSlots(), ...(includeSize ? ["size"] : [])];
+        const allOrder = ["hero", ...extraMid, ...pSlots, ...getDetailSlots(), ...(includeSize ? ["size"] : [])];
+        const order = allOrder.filter(slot => !slotImages[slot]);
+        const skippedCount = allOrder.length - order.length;
         const totalSteps = order.length + 1;
         for (let i = 0; i < order.length; i++) {
           const slot = order[i];
@@ -1857,7 +1859,10 @@ ${globalSpec ? `판매자 공통 요청: "${globalSpec}"` : ""}
           const dataUrl = await generateSlotImage(apiKey, resolvePrompt(slot), resolveRefSrcs(slot, activeSrcs));
           setSlotDataUrl(slot, dataUrl);
         }
-        setStatus("ai-status", "전체 상세페이지 생성 완료! 오른쪽에서 확인하고 수정해 보세요.", "ok");
+        const doneMsg = skippedCount > 0
+          ? `전체 상세페이지 생성 완료! (직접 넣어둔 사진 ${skippedCount}장은 건너뛰고 그대로 유지했어요)`
+          : "전체 상세페이지 생성 완료! 오른쪽에서 확인하고 수정해 보세요.";
+        setStatus("ai-status", doneMsg, "ok");
       } catch (err) {
         setStatus("ai-status", "오류: " + err.message, "err");
       } finally {
