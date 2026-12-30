@@ -965,6 +965,8 @@
             <div style="display:flex;gap:5px;align-items:center;">
               <button type="button" class="btn-small slot-undo-btn" data-undo="p${i}" disabled style="padding:3px 8px;font-size:11px;opacity:0.45;">↩️ 되돌리기</button>
               <button type="button" class="btn-small slot-redo-btn" data-redo="p${i}" disabled style="opacity:0.45;padding:3px 8px;font-size:11px;">↪️ 앞으로가기</button>
+              <button type="button" class="btn-small point-move-btn" data-move-idx="${i}" data-dir="-1" title="위 포인트와 순서 바꾸기" style="padding:3px 7px;font-size:11px;background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1;border-radius:6px;cursor:pointer;">▲</button>
+              <button type="button" class="btn-small point-move-btn" data-move-idx="${i}" data-dir="1" title="아래 포인트와 순서 바꾸기" style="padding:3px 7px;font-size:11px;background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1;border-radius:6px;cursor:pointer;">▼</button>
             </div>
           </div>
         </div>
@@ -992,11 +994,79 @@
       `;
       pointsEditor.appendChild(card);
       card.querySelector(".slot-head").addEventListener("click", e => {
-        if (e.target.closest(".regen-copy-btn") || e.target.closest(".regen-desc-btn") || e.target.closest(".slot-undo-btn") || e.target.closest(".slot-redo-btn")) return;
+        if (e.target.closest(".regen-copy-btn") || e.target.closest(".regen-desc-btn") || e.target.closest(".slot-undo-btn") || e.target.closest(".slot-redo-btn") || e.target.closest(".point-move-btn")) return;
         card.classList.toggle("collapsed");
       });
     }
     syncPointRows();
+
+    function swapPoints(a, b) {
+      const cnt = getPointCount();
+      if (a < 1 || b < 1 || a > cnt || b > cnt || a === b) return;
+      const sa = "p" + a, sb = "p" + b;
+      const swapVal = (idA, idB) => {
+        const elA = document.getElementById(idA), elB = document.getElementById(idB);
+        if (!elA || !elB) return;
+        const tmp = elA.value; elA.value = elB.value; elB.value = tmp;
+        elA.dispatchEvent(new Event("input", { bubbles: true }));
+        elB.dispatchEvent(new Event("input", { bubbles: true }));
+      };
+      swapVal(`ed-p${a}-title`, `ed-p${b}-title`);
+      swapVal(`ed-p${a}-desc`, `ed-p${b}-desc`);
+
+      const swapAttr = (selA, selB) => {
+        const elA = document.querySelector(selA), elB = document.querySelector(selB);
+        if (!elA || !elB) return;
+        const tmp = elA.value; elA.value = elB.value; elB.value = tmp;
+        elA.dispatchEvent(new Event("change", { bubbles: true }));
+        elB.dispatchEvent(new Event("change", { bubbles: true }));
+      };
+      swapAttr(`.mood-sel[data-mood-slot="${sa}"]`, `.mood-sel[data-mood-slot="${sb}"]`);
+      swapAttr(`.custom-mood-in[data-custom-slot="${sa}"]`, `.custom-mood-in[data-custom-slot="${sb}"]`);
+
+      const swapObj = (obj) => {
+        const hasA = Object.prototype.hasOwnProperty.call(obj, sa);
+        const hasB = Object.prototype.hasOwnProperty.call(obj, sb);
+        const va = obj[sa], vb = obj[sb];
+        if (hasB) obj[sa] = vb; else delete obj[sa];
+        if (hasA) obj[sb] = va; else delete obj[sb];
+      };
+      [slotImages, slotRefImages, slotHistory, slotFilterLayers, slotFilters, slotActiveMode, slotPrompts, slotRefMap].forEach(swapObj);
+
+      [sa, sb].forEach(slot => {
+        const th = document.getElementById("thumb-" + slot);
+        const emp = document.getElementById("empty-" + slot);
+        if (slotImages[slot] && slotImages[slot].src) {
+          if (th) { th.src = slotImages[slot].src; th.style.display = "block"; }
+          if (emp) emp.style.display = "none";
+        } else {
+          if (th) { th.removeAttribute("src"); th.style.display = "none"; }
+          if (emp) emp.style.display = "";
+        }
+        const rTh = document.getElementById("ref-thumb-" + slot);
+        const rHint = document.getElementById("ref-hint-" + slot);
+        if (slotRefImages[slot]?.dataUrl) {
+          if (rTh) rTh.src = slotRefImages[slot].dataUrl;
+          if (rHint) rHint.textContent = "참고사진: 전용 사진 적용됨";
+        } else {
+          if (rTh) rTh.removeAttribute("src");
+          if (rHint) rHint.textContent = "참고사진: 상단 공용 사진 사용 중";
+        }
+        syncHistoryButtons(slot);
+        syncFilterUI(slot);
+      });
+      renderPreview();
+      setStatus("ai-status", `✅ POINT. ${pad2(a)} ↔ POINT. ${pad2(b)} 순서를 바꿨어요! 번호·사진·문구·보정값이 자동 정렬됐습니다.`, "ok");
+    }
+
+    document.querySelectorAll(".point-move-btn").forEach(btn => {
+      btn.addEventListener("click", e => {
+        e.stopPropagation();
+        const idx = Number(btn.dataset.moveIdx);
+        const dir = Number(btn.dataset.dir);
+        swapPoints(idx, idx + dir);
+      });
+    });
 
     document.querySelectorAll(".regen-desc-btn").forEach(btn => {
       btn.addEventListener("click", async e => {
