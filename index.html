@@ -135,11 +135,48 @@
     .pv-ba-card .pv-img { min-height: 0; aspect-ratio: 1 / 1; border-radius: 10px; }
     .pv-ba-cap { font-size: 12px; font-weight: 700; color: #1E293B; margin-top: 8px; }
     .pv-point { padding: 38px 0 0; text-align: center; background: #FFFFFF; }
-    .pv-point-num { font-size: 12px; font-weight: 800; letter-spacing: 0.08em; color: var(--theme); margin-bottom: 6px; }
-    .pv-point-title { font-size: 24px; font-weight: 800; margin: 0 18px 10px; letter-spacing: -0.02em; }
+    .pv-point-num { font-size: 18px; font-weight: 800; letter-spacing: 0.04em; color: var(--theme); margin-bottom: 8px; }
+    .pv-point-title { font-size: 27px; font-weight: 800; margin: 0 18px 12px; letter-spacing: -0.02em; }
     .pv-point-desc { font-size: 13px; line-height: 1.55; color: #4B5563; margin: 0 22px 22px; white-space: pre-line; }
     .pv-detail { padding: 36px 14px 0; text-align: center; }
-    .pv-sec-head { font-size: 15px; font-weight: 800; letter-spacing: 0.12em; color: var(--theme); margin: 0 0 36px; }
+    .pv-sec-head { font-size: 19px; font-weight: 800; letter-spacing: 0.08em; color: var(--theme); margin: 0 0 36px; display: inline-flex; align-items: center; justify-content: center; position: relative; }
+    .pv-point-num { font-size: 18px; font-weight: 800; letter-spacing: 0.04em; color: var(--theme); margin-bottom: 8px; display: inline-flex; align-items: center; justify-content: center; position: relative; }
+    .pv-eyebrow { font-size: 15px; font-weight: 800; letter-spacing: 0.08em; color: var(--theme); margin-bottom: 10px; display: inline-flex; align-items: center; justify-content: center; position: relative; }
+    .pv-check-lbl { font-size: 15px; font-weight: 800; letter-spacing: 0.08em; color: var(--theme); margin-bottom: 10px; display: inline-flex; align-items: center; justify-content: center; position: relative; }
+    .card.sec-card-collapsed > *:not(.sec-card-head) { display: none !important; }
+    .card.sec-card-collapsed > .sec-card-head { margin-bottom: 0 !important; }
+    .sec-fold-btn { padding: 4px 10px; font-size: 11px; font-weight: 700; background: #f8fafc; color: #334155; border: 1px solid #cbd5e1; border-radius: 7px; cursor: pointer; white-space: nowrap; }
+    .sec-fold-btn:hover { background: #e2e8f0; }
+    /* 10 label styles (applies uniformly to CHECK POINT / BEFORE & AFTER / POINT / DETAIL / SIZE) */
+    #preview-sheet.lbl-pill .pv-point-num,
+    #preview-sheet.lbl-pill .pv-sec-head,
+    #preview-sheet.lbl-pill .pv-eyebrow { background: var(--theme); color: #fff; padding: 6px 20px; border-radius: 999px; }
+    #preview-sheet.lbl-soft .pv-point-num,
+    #preview-sheet.lbl-soft .pv-sec-head,
+    #preview-sheet.lbl-soft .pv-eyebrow { background: var(--theme-soft); color: var(--theme); border: 1.5px solid var(--theme); padding: 5px 18px; border-radius: 9px; }
+    #preview-sheet.lbl-lines .pv-point-num::before, #preview-sheet.lbl-lines .pv-point-num::after,
+    #preview-sheet.lbl-lines .pv-sec-head::before, #preview-sheet.lbl-lines .pv-sec-head::after,
+    #preview-sheet.lbl-lines .pv-eyebrow::before, #preview-sheet.lbl-lines .pv-eyebrow::after { content: ""; display: inline-block; width: 28px; height: 2px; background: var(--theme); margin: 0 10px; border-radius: 2px; }
+    #preview-sheet.lbl-darkbox .pv-point-num,
+    #preview-sheet.lbl-darkbox .pv-sec-head,
+    #preview-sheet.lbl-darkbox .pv-eyebrow { background: #1F2937; color: #fff; padding: 6px 18px; border-radius: 2px; }
+    #preview-sheet.lbl-highlight .pv-point-num,
+    #preview-sheet.lbl-highlight .pv-sec-head,
+    #preview-sheet.lbl-highlight .pv-eyebrow { background: linear-gradient(transparent 52%, var(--theme-soft) 52%); padding: 0 10px; }
+    #preview-sheet.lbl-watermark .pv-point-num { z-index: 1; padding: 8px 12px 2px; }
+    #preview-sheet.lbl-watermark .pv-point-num::before { content: attr(data-num); position: absolute; left: 50%; top: 50%; transform: translate(-50%, -60%); font-size: 46px; font-weight: 900; color: var(--theme-soft); z-index: -1; line-height: 1; pointer-events: none; letter-spacing: 0; }
+    #preview-sheet.lbl-chamfer .pv-point-num,
+    #preview-sheet.lbl-chamfer .pv-sec-head,
+    #preview-sheet.lbl-chamfer .pv-eyebrow { background: var(--theme); color: #fff; padding: 6px 22px; clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+    #preview-sheet.lbl-dots .pv-point-num::before, #preview-sheet.lbl-dots .pv-point-num::after,
+    #preview-sheet.lbl-dots .pv-sec-head::before, #preview-sheet.lbl-dots .pv-sec-head::after,
+    #preview-sheet.lbl-dots .pv-eyebrow::before, #preview-sheet.lbl-dots .pv-eyebrow::after { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--theme); margin: 0 9px; }
+    #preview-sheet.lbl-wave .pv-point-num,
+    #preview-sheet.lbl-wave .pv-sec-head,
+    #preview-sheet.lbl-wave .pv-eyebrow { padding: 4px 20px; z-index: 1; }
+    #preview-sheet.lbl-wave .pv-point-num::before,
+    #preview-sheet.lbl-wave .pv-sec-head::before,
+    #preview-sheet.lbl-wave .pv-eyebrow::before { content: ""; position: absolute; left: 0; right: 0; top: 56%; transform: translateY(-50%); height: 14px; background: var(--theme-soft); border-radius: 999px; z-index: -1; clip-path: polygon(0% 30%, 15% 5%, 35% 40%, 55% 8%, 75% 42%, 92% 10%, 100% 32%, 100% 92%, 82% 72%, 62% 100%, 42% 70%, 22% 96%, 0% 74%); }
     .color-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .swatch {
       width: 34px; height: 34px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; padding: 0;
@@ -160,6 +197,25 @@
     .pv-info-table { width: 100%; border-collapse: collapse; font-size: 12px; }
     .pv-info-table td { padding: 9px 10px; border: 1px solid #E0E4E9; }
     .pv-info-table td:first-child { width: 30%; background: #F1F3F6; font-weight: 700; color: #374151; }
+    .filter-box { margin-top: 8px; border: 1px solid #FECACA; border-radius: 10px; background: #FEF2F2; padding: 6px 10px; }
+    .filter-box summary { cursor: pointer; font-size: 12px; font-weight: 700; color: #B91C1C; list-style: none; display: flex; align-items: center; justify-content: space-between; user-select: none; }
+    .filter-box summary::-webkit-details-marker { display: none; }
+    .filter-badge { font-size: 11px; font-weight: 700; color: #DC2626; display: none; }
+    .filter-box.active .filter-badge { display: inline; }
+    .filter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; margin-top: 8px; }
+    .filter-row { display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: #7F1D1D; }
+    .filter-row-head { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+    .filter-num-in { width: 48px; padding: 1px 4px; font-size: 11px; font-weight: 700; text-align: right; color: #991B1B; background: #fff; border: 1px solid #FCA5A5; border-radius: 5px; }
+    .filter-row input[type="range"] { width: 100%; accent-color: #DC2626; cursor: pointer; margin: 0; }
+    .filter-reset-btn { width: 100%; margin-top: 8px; padding: 6px 8px; font-size: 11px; font-weight: 700; border: 1px solid #FCA5A5; border-radius: 7px; background: #fff; color: #B91C1C; cursor: pointer; }
+    .filter-compare-btn { display: none; padding: 2px 7px; font-size: 11px; font-weight: 700; color: #991B1B; background: #fff; border: 1px solid #FCA5A5; border-radius: 6px; cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: none; }
+    .filter-reset-all-btn { display: none; padding: 2px 7px; font-size: 11px; font-weight: 700; color: #B91C1C; background: #fff; border: 1px solid #FCA5A5; border-radius: 6px; cursor: pointer; }
+    .filter-box[open] .filter-compare-btn, .filter-box[open] .filter-reset-all-btn { display: inline-flex; align-items: center; }
+    .filter-compare-btn.holding { background: #DC2626; border-color: #DC2626; color: #fff; }
+    .filter-presets { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+    .filter-preset-btn { flex: 1 1 auto; padding: 4px 6px; font-size: 11px; font-weight: 700; border: 1px solid #FCA5A5; border-radius: 6px; background: #fff; color: #991B1B; cursor: pointer; white-space: nowrap; }
+    .filter-preset-btn:hover { background: #FEE2E2; }
+    .filter-preset-btn.active { background: #DC2626; border-color: #DC2626; color: #fff; }
   </style>
 </head>
 <body>
@@ -234,7 +290,7 @@
               </select>
             </div>
           </div>
-          <div class="hint" id="api-hint">OpenAI(platform.openai.com/api-keys) 또는 Google AI Studio 키를 넣으시면 브라우저에서 해당 서버로만 직접 호출됩니다. <span style="color:#dc2626;font-weight:700;">※ 문구만 뽑을 땐 AI 엔진을 Google Gemini로 바꿔주세요!</span></div>
+          <div class="hint" id="api-hint">OpenAI(platform.openai.com/api-keys) 또는 Google AI Studio 키를 넣으시면 브라우저에서 해당 서버로만 직접 호출됩니다.<br><span style="color:#dc2626;font-weight:700;">※ 문구만 뽑을 땐 AI 엔진을 Google Gemini로 바꿔주세요!</span></div>
         </div>
 
         <!-- INPUTS & AUTO GENERATE -->
@@ -244,8 +300,8 @@
             <label class="file-label" style="margin:0;padding:6px 12px;font-size:12px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:8px;font-weight:700;cursor:pointer;">📂 수정용 불러오기<input id="load-project-input" type="file" accept=".json,application/json" style="display:none;"></label>
           </div>
           <div class="row2">
-            <div class="field"><label for="in-name">상품명 *</label><input id="in-name" type="text" placeholder="예: 무선 전동 드라이버"></div>
-            <div class="field"><label for="in-mat">재질 *</label><input id="in-mat" type="text" placeholder="예: ABS, 스테인리스스틸 외"></div>
+            <div class="field"><label for="in-name">상품명 *</label><input id="in-name" type="text" autocomplete="off" placeholder="예: 무선 전동 드라이버"></div>
+            <div class="field"><label for="in-mat">재질 *</label><input id="in-mat" type="text" autocomplete="off" placeholder="예: ABS, 스테인리스스틸 외"></div>
           </div>
 
           <div class="row2">
@@ -303,8 +359,8 @@
           </div>
 
           <div class="field">
-            <label for="in-global-spec">제품 색상·규격·수량 공통 요청 (선택 · 전체 이미지에 최우선 적용)</label>
-            <input id="in-global-spec" type="text" placeholder="예: 모든 색상은 블루로 통일 (이 칸은 필요할때만 입력)">
+            <label for="in-global-spec">AI 생성하기 전 전체 요청사항 (빈칸이어도 됨)</label>
+            <input id="in-global-spec" type="text" autocomplete="off" placeholder="예: 모든 색상은 블루로 통일 (이 칸은 필요할때만 입력)">
           </div>
 
           <div class="field" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;">
@@ -320,7 +376,7 @@
           <button id="ai-generate-btn" class="btn-accent" type="button">AI로 상세페이지 전체 자동 생성하기</button>
           <button id="ai-copy-only-btn" class="btn-small" type="button" style="width:100%;margin-top:8px;padding:12px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;font-weight:700;border-radius:12px;cursor:pointer;">📝 문구(카피)만 전체 자동 생성하기</button>
           <div style="font-size:12px;color:#dc2626;font-weight:700;margin-top:6px;text-align:center;">※ 문구만 뽑을 땐 위에서 AI 엔진을 'Google Gemini'로 바꿔주세요!</div>
-          <button id="reset-all-btn" class="btn-small" type="button" style="width:100%;margin-top:8px;padding:10px;background:#fff;color:#64748b;border:1px solid #e2e8f0;font-weight:600;border-radius:12px;cursor:pointer;">🗑️ 새 상품 초기화 (API 키 유지)</button>
+          <button id="reset-all-btn" class="btn-small" type="button" style="width:100%;margin-top:8px;padding:10px;background:#fff;color:#b91c1c;border:1px solid #fecaca;font-weight:700;border-radius:12px;cursor:pointer;">🗑️ 전체 초기화 (API 키 포함)</button>
           <div id="ai-status" class="status-box"></div>
         </div>
 
@@ -339,20 +395,36 @@
               <input type="color" id="theme-picker" value="#2563EB" title="직접 색상 선택">
             </div>
           </div>
+          <div class="field" style="margin-top:14px;margin-bottom:0;">
+            <label for="label-style-sel">POINT · DETAIL · SIZE 라벨 디자인</label>
+            <select id="label-style-sel">
+              <option value="plain">1. 기본 텍스트 (지금 그대로)</option>
+              <option value="pill">2. 둥근 알약 배지</option>
+              <option value="soft">3. 연한 박스 태그</option>
+              <option value="lines">4. 양쪽 가로선</option>
+              <option value="darkbox">5. 직각 블랙 박스</option>
+              <option value="highlight">6. 형광펜 하이라이트</option>
+              <option value="watermark">7. 큰 워터마크 숫자</option>
+              <option value="chamfer">8. 각진 슬림 배지</option>
+              <option value="dots">9. 양쪽 점 포인트</option>
+              <option value="wave">10. 연한 물결 리본 배경</option>
+            </select>
+          </div>
         </div>
 
-        <div class="card">
-          <div class="slot-head" style="align-items:center;margin-bottom:10px;">
+        <div class="card" id="intro-card">
+          <div class="slot-head sec-card-head" style="align-items:center;margin-bottom:10px;">
             <h2 class="section-title" style="margin:0;">인트로 (메인 배너)</h2>
             <div style="display:flex;gap:5px;align-items:center;">
               <button class="btn-small slot-undo-btn" type="button" data-undo="hero" disabled style="padding:3px 8px;font-size:11px;opacity:0.45;">↩️ 되돌리기</button>
               <button class="btn-small slot-redo-btn" type="button" data-redo="hero" disabled style="padding:3px 8px;font-size:11px;opacity:0.45;">↪️ 앞으로가기</button>
+              <button type="button" class="sec-fold-btn" data-fold-card="intro-card">▼ 접기</button>
             </div>
           </div>
           <div style="display:grid;grid-template-columns:1fr 142px;gap:12px;align-items:start;">
             <div>
-              <div class="field"><label for="ed-badge">인트로 작은 문구</label><input id="ed-badge" type="text"></div>
-              <div class="field" style="margin-bottom:0;"><label for="ed-title">상품명</label><input id="ed-title" type="text"></div>
+              <div class="field"><label for="ed-badge">인트로 작은 문구</label><input id="ed-badge" type="text" autocomplete="off"></div>
+              <div class="field" style="margin-bottom:0;"><label for="ed-title">상품명</label><input id="ed-title" type="text" autocomplete="off"></div>
             </div>
             <div style="display:flex;flex-direction:column;gap:6px;align-items:stretch;">
               <div style="position:relative;width:100%;height:112px;border:1px dashed #cbd5e1;border-radius:10px;background:#f8fafc;display:flex;align-items:center;justify-content:center;overflow:hidden;">
@@ -369,13 +441,16 @@
             <button class="btn-small regen-btn" type="button" data-regen="hero" style="background:var(--key);color:#fff;">인트로 무드·사진으로 뽑기</button>
           </div>
           <div class="hint" id="ref-hint-hero" style="margin-bottom:8px;">참고사진: 상단 공용 사진 사용 중</div>
-          <div class="field" style="margin-bottom:0;"><input type="text" class="custom-mood-in" data-custom-slot="hero" placeholder="직접 연출 요청 (비워두면 선택 무드/자동 적용, 예: 대리석 위 따뜻한 햇살)"></div>
+          <div class="field" style="margin-bottom:0;"><input type="text" autocomplete="off" class="custom-mood-in" data-custom-slot="hero" placeholder="직접 연출 요청 (비워두면 선택 무드/자동 적용, 예: 대리석 위 따뜻한 햇살)"></div>
         </div>
 
-        <div class="card">
-          <div class="slot-head" style="align-items:center;margin-bottom:10px;">
+        <div class="card" id="mid-card">
+          <div class="slot-head sec-card-head" style="align-items:center;margin-bottom:10px;">
             <h2 class="section-title" style="margin:0;">체크 · 비교 섹션 (체크포인트 / 비포·애프터)</h2>
-            <button type="button" id="regen-mid-copy-btn" class="btn-small" style="padding:4px 10px;font-size:11px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:6px;cursor:pointer;">🔄 문구만 새로 뽑기</button>
+            <div style="display:flex;gap:5px;align-items:center;">
+              <button type="button" id="regen-mid-copy-btn" class="btn-small" style="padding:4px 10px;font-size:11px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:6px;cursor:pointer;">🔄 문구만 새로 뽑기</button>
+              <button type="button" class="sec-fold-btn" data-fold-card="mid-card">▼ 접기</button>
+            </div>
           </div>
           <div class="field">
             <label for="ed-mid-mode">섹션 표시 설정</label>
@@ -395,14 +470,17 @@
             <label for="ed-ba-title">비교 섹션 제목 (2줄)</label>
             <textarea id="ed-ba-title"></textarea>
             <div class="img-pick-row"><img id="thumb-before" class="img-thumb" alt=""><button class="btn-small regen-btn" type="button" data-regen="before">BEFORE AI 다시 뽑기</button><button class="btn-small slot-undo-btn" type="button" data-undo="before" disabled style="opacity:0.45;">↩️ 되돌리기</button><button class="btn-small slot-redo-btn" type="button" data-redo="before" disabled style="opacity:0.45;">↪️ 앞으로가기</button><label class="file-label">직접 넣기<input type="file" accept="image/*" data-slot="before"></label></div>
-            <div class="field"><input id="ed-before-cap" type="text" placeholder="BEFORE 문구 (기본: 사용 전)"></div>
+            <div class="field"><input id="ed-before-cap" type="text" autocomplete="off" placeholder="BEFORE 문구 (기본: 사용 전)"></div>
             <div class="img-pick-row"><img id="thumb-after" class="img-thumb" alt=""><button class="btn-small regen-btn" type="button" data-regen="after">AFTER AI 다시 뽑기</button><button class="btn-small slot-undo-btn" type="button" data-undo="after" disabled style="opacity:0.45;">↩️ 되돌리기</button><button class="btn-small slot-redo-btn" type="button" data-redo="after" disabled style="opacity:0.45;">↪️ 앞으로가기</button><label class="file-label">직접 넣기<input type="file" accept="image/*" data-slot="after"></label></div>
-            <div class="field"><input id="ed-after-cap" type="text" placeholder="AFTER 문구 (기본: 사용 후)"></div>
+            <div class="field"><input id="ed-after-cap" type="text" autocomplete="off" placeholder="AFTER 문구 (기본: 사용 후)"></div>
           </div>
         </div>
 
         <div class="card" id="points-editor">
-          <h2 class="section-title">POINT. 01 ~ 05 (소구점 대제목)</h2>
+          <div class="slot-head sec-card-head" style="align-items:center;margin-bottom:12px;">
+            <h2 class="section-title" style="margin:0;">POINT. 01 ~ 05 (소구점 대제목)</h2>
+            <button type="button" id="points-fold-all-btn" class="sec-fold-btn">▼ 모두 접기</button>
+          </div>
         </div>
 
         <div class="card">
@@ -433,7 +511,7 @@
             </div>
             <div class="field">
               <label for="size-dims">치수 직접 지정 (선택)</label>
-              <input id="size-dims" type="text" placeholder="비우면 사진에서 읽음 (예: 12 x 4.5)">
+              <input id="size-dims" type="text" autocomplete="off" placeholder="비우면 사진에서 읽음 (예: 12 x 4.5)">
             </div>
           </div>
           <div class="img-pick-row">
@@ -444,16 +522,16 @@
             <button class="btn-small slot-redo-btn" type="button" data-redo="size" disabled style="opacity:0.45;">↪️ 앞으로가기</button>
             <label class="file-label">완성사진 직접 넣기(무료)<input type="file" accept="image/*" data-slot="size"></label>
           </div>
-          <div class="field"><label for="ed-size-note">사이즈 안내 문구</label><input id="ed-size-note" type="text"></div>
+          <div class="field"><label for="ed-size-note">사이즈 안내 문구</label><input id="ed-size-note" type="text" autocomplete="off"></div>
         </div>
 
         <div class="card">
           <h2 class="section-title">상품정보 제공고시</h2>
-          <div class="field"><label for="ed-info-name">상품명</label><input id="ed-info-name" type="text"></div>
-          <div class="field"><label for="ed-info-comp">구성</label><input id="ed-info-comp" type="text"></div>
-          <div class="field"><label for="ed-info-size">사이즈</label><input id="ed-info-size" type="text"></div>
-          <div class="field"><label for="ed-info-mat">재질</label><input id="ed-info-mat" type="text"></div>
-          <div class="field"><label for="ed-info-orig">제조국</label><input id="ed-info-orig" type="text"></div>
+          <div class="field"><label for="ed-info-name">상품명</label><input id="ed-info-name" type="text" autocomplete="off"></div>
+          <div class="field"><label for="ed-info-comp">구성</label><input id="ed-info-comp" type="text" autocomplete="off"></div>
+          <div class="field"><label for="ed-info-size">사이즈</label><input id="ed-info-size" type="text" autocomplete="off"></div>
+          <div class="field"><label for="ed-info-mat">재질</label><input id="ed-info-mat" type="text" autocomplete="off"></div>
+          <div class="field"><label for="ed-info-orig">제조국</label><input id="ed-info-orig" type="text" autocomplete="off"></div>
         </div>
 
         <div class="card">
@@ -470,8 +548,8 @@
         <div class="card">
           <h2 class="section-title">쿠팡 대표 썸네일 (1000×1000) 만들기</h2>
           <div class="row2">
-            <div class="field"><label for="thumb-main-txt">메인 문구</label><input id="thumb-main-txt" type="text" placeholder="예: 낚시줄 감개"></div>
-            <div class="field"><label for="thumb-sub-txt">하단 포인트 문구 (선택)</label><input id="thumb-sub-txt" type="text" placeholder="예: 흡착형"></div>
+            <div class="field"><label for="thumb-main-txt">메인 문구</label><input id="thumb-main-txt" type="text" autocomplete="off" placeholder="예: 낚시줄 감개"></div>
+            <div class="field"><label for="thumb-sub-txt">하단 포인트 문구 (선택)</label><input id="thumb-sub-txt" type="text" autocomplete="off" placeholder="예: 흡착형"></div>
           </div>
           <div class="field"><label for="thumb-extra-prompt">연출 · 주의사항 요청</label><textarea id="thumb-extra-prompt" placeholder="예: 참고 스타일처럼 깔끔한 고클릭 썸네일 느낌으로 하되 배경·글씨 디자인은 완전히 다르게, 하단 소품이 제품 가리지 않게"></textarea></div>
           <div class="img-pick-row">
@@ -541,6 +619,43 @@
     let competitorImages = []; // up to 3 screenshots for copy inspiration only
     const slotImages = {}; // Image objects for hero, p1..p5, d1..d3, size
     const slotHistory = {}; // { [slot]: { list: string[], idx: number } }
+    const labelStyleEl = document.getElementById("label-style-sel");
+    const LABEL_CLASSES = ["lbl-plain","lbl-pill","lbl-soft","lbl-lines","lbl-darkbox","lbl-highlight","lbl-watermark","lbl-chamfer","lbl-dots","lbl-wave"];
+    function getLabelStyle() { return labelStyleEl?.value || "plain"; }
+    function applyLabelStyle(st) {
+      const val = st || "plain";
+      if (labelStyleEl) labelStyleEl.value = val;
+      localStorage.setItem(KEY_STORE + "labelStyle", val);
+      const sheet = document.querySelector(".preview-sheet");
+      if (sheet) {
+        LABEL_CLASSES.forEach(c => sheet.classList.remove(c));
+        sheet.classList.add(`lbl-${val}`);
+      }
+    }
+    if (labelStyleEl) {
+      applyLabelStyle(localStorage.getItem(KEY_STORE + "labelStyle") || "plain");
+      labelStyleEl.addEventListener("change", () => applyLabelStyle(labelStyleEl.value));
+    }
+    document.querySelectorAll("[data-fold-card]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const card = document.getElementById(btn.dataset.foldCard);
+        if (!card) return;
+        const collapsed = card.classList.toggle("sec-card-collapsed");
+        btn.textContent = collapsed ? "▲ 펼치기" : "▼ 접기";
+      });
+    });
+    const pointsFoldAllBtn = document.getElementById("points-fold-all-btn");
+    if (pointsFoldAllBtn) {
+      let allPtsCollapsed = false;
+      pointsFoldAllBtn.addEventListener("click", () => {
+        allPtsCollapsed = !allPtsCollapsed;
+        document.querySelectorAll("#points-editor .slot-card").forEach(c => {
+          c.classList.toggle("collapsed", allPtsCollapsed);
+        });
+        pointsFoldAllBtn.textContent = allPtsCollapsed ? "▲ 모두 펼치기" : "▼ 모두 접기";
+      });
+    }
+
     const detailLayoutEl = document.getElementById("detail-layout");
     const topDetailLayoutEl = document.getElementById("top-detail-layout");
     const savedDl = localStorage.getItem(KEY_STORE + "detailLayout") || "1+2";
@@ -558,6 +673,9 @@
       const count = getDetailSlots().length;
       document.querySelectorAll("[data-drow]").forEach(el => {
         el.style.display = Number(el.dataset.drow) <= count ? "flex" : "none";
+      });
+      document.querySelectorAll("[data-drow-filter]").forEach(el => {
+        el.style.display = Number(el.dataset.drowFilter) <= count ? "block" : "none";
       });
     }
     syncDetailRows();
@@ -748,7 +866,7 @@
         </div>
         <div style="display:grid;grid-template-columns:1fr 142px;gap:12px;align-items:start;">
           <div>
-            <div class="field"><label>대제목</label><input type="text" id="ed-p${i}-title"></div>
+            <div class="field"><label>대제목</label><input type="text" autocomplete="off" id="ed-p${i}-title"></div>
             <div class="field" style="margin-bottom:0;"><label>설명 (2줄)</label><textarea id="ed-p${i}-desc"></textarea></div>
           </div>
           <div style="display:flex;flex-direction:column;gap:6px;align-items:stretch;">
@@ -766,7 +884,7 @@
           <button class="btn-small regen-btn" type="button" data-regen="p${i}" style="background:var(--key);color:#fff;">P${i} 무드·사진으로 뽑기</button>
         </div>
         <div class="hint" id="ref-hint-p${i}" style="margin-bottom:6px;">참고사진: 상단 공용 사진 사용 중</div>
-        <div class="field"><input type="text" class="custom-mood-in" data-custom-slot="p${i}" placeholder="직접 연출 요청 (비워두면 선택 무드/자동 적용)"></div>
+        <div class="field"><input type="text" autocomplete="off" class="custom-mood-in" data-custom-slot="p${i}" placeholder="직접 연출 요청 (비워두면 선택 무드/자동 적용)"></div>
       `;
       pointsEditor.appendChild(card);
       card.querySelector(".slot-head").addEventListener("click", e => {
@@ -786,32 +904,62 @@
         const material = inMat.value.trim() || getVal("infoMat") || "상세페이지 참조";
         const userTitle = document.getElementById(`ed-p${idx}-title`).value.trim() || getVal(`p${idx}Title`);
         if (!userTitle) return setStatus("ai-status", `먼저 POINT. 0${idx} 대제목을 입력해 주세요.`, "err");
-        const prompt = `상품명: "${productName}", 재질: "${material}"\n판매자가 정한 POINT. 0${idx} 대제목: "${userTitle}"\n이 대제목의 의미에 딱 맞는 쿠팡 상세페이지 2줄 설명(desc)만 작성해 주세요.\n규칙:\n- 대제목("${userTitle}")의 내용에 정확히 맞춰 설명할 것\n- desc: 절대 짧게 쓰지 말고 반드시 2줄(\\n 구분), 첫째 줄 공백 포함 20~26자, 둘째 줄 공백 포함 22~28자 유지 (20자 미만 절대 금지!)\n- 반드시 맞출 실제 길이 예시 (첫째 줄 21자 / 둘째 줄 23~24자):\n  "도톰하게 표현된 꽈배기 짜임 디자인으로\\n밋밋한 소파에 입체감을 더할 수 있습니다."\n- 어미: 기본은 "~할 수 있습니다", "~보관할 수 있습니다", "~사용할 수 있습니다", "~확인할 수 있습니다", "~느낄 수 있습니다" 위주로 쓰되, 문장에 억지로 끼워 맞추지 말고 문맥상 "~더해줍니다", "~받쳐줍니다"가 더 자연스러울 때는 자연스럽게 선택하세요.\n- 금지어(적합한, 다목적, 최적의, 탁월한, 효과적, 효율적, 완벽히, 극대화, 안전, 안전한, 안전하게, 안전성, 위험하지, 위험이 없, 알레르기, 알러지, 아토피, 예방, 항균, 살균, 진드기, 치료, 마모, 미관, 소각, 확답/과장, 유아/어린이) 절대 금지 -> 자연스러운 일상 표현 사용\n- JSON만 반환: {"desc": "..."}`;
+        const slotRef = slotRefImages[`p${idx}`];
+        const refNote = slotRef ? "\n- 첨부한 전용 참고사진 속 장면·재질·특징을 직접 확인해서 설명에 정확히 반영하세요." : "";
+        const bannedRe = /적합한|적합|다목적|최적의|탁월한|효과적|효율적|완벽히|극대화|안전|위험하지|위험이\s*없|위험한|위험하|위험|날카로운|날카롭게|날카로|예리한|예리하|다칠|베일|부상|상처|치명적|알레르기|알러지|아토피|예방|항균|살균|진드기|치료|마모|미관|소각|유아|어린이|해\s*보세요|해보세요/;
+        const makeDescPrompt = (fixMsg = "") => `상품명: "${productName}", 재질: "${material}"\n판매자가 정한 POINT. 0${idx} 대제목: "${userTitle}"${refNote}\n이 대제목의 의미에 딱 맞는 쿠팡 상세페이지 2줄 설명(desc)만 작성해 주세요.\n규칙:\n- 대제목("${userTitle}")의 내용에 정확히 맞춰 설명할 것\n- desc: 무조건 딱 한 문장을 정확히 2줄(\\n 구분)로만 작성! 3줄 절대 금지! 두 문장(마침표 2개) 절대 금지!\n- 글자수: 첫째 줄 공백 포함 20~26자, 둘째 줄 공백 포함 22~28자 유지 (각 줄 20자 미만 절대 금지!)\n- 반드시 맞출 실제 길이 예시 (첫째 줄 21자 / 둘째 줄 23~24자):\n  "도톰하게 표현된 꽈배기 짜임 디자인으로\\n밋밋한 소파에 입체감을 더할 수 있습니다."\n- 어미: 둘째 줄 끝은 "~할 수 있습니다", "~보관할 수 있습니다", "~사용할 수 있습니다", "~확인할 수 있습니다", "~느낄 수 있습니다" 위주로 끝내되, 문맥상 "~더해줍니다", "~받쳐줍니다"가 자연스러우면 사용하세요. ("~해 보세요", "~해보세요" 절대 금지!)\n- 금지어(적합한, 다목적, 최적의, 탁월한, 효과적, 효율적, 완벽히, 극대화, 안전, 안전한, 안전하게, 안전성, 위험, 위험한, 위험하지, 위험이 없, 날카로운, 날카롭게, 예리한, 다칠, 베일, 부상, 상처, 치명적, 알레르기, 알러지, 아토피, 예방, 항균, 살균, 진드기, 치료, 마모, 미관, 소각, 확답/과장, 유아/어린이) 절대 금지 -> 칼날이 있는 제품이어도 위험해 보이는 표현 대신 '깔끔한', '정교한', '정확한', '매끈한' 등 일상 표현 사용\n- JSON만 반환: {"desc": "..."}${fixMsg ? `\n\n[이전 답변 오류 - 반드시 고칠 것]\n${fixMsg}` : ""}`;
+        const callDescOnce = async (promptText) => {
+          let raw = "{}";
+          if (providerEl.value === "openai") {
+            const cleanKey = apiKey.replace(/[^\x21-\x7E]/g, "");
+            const content = [{ type: "text", text: promptText }];
+            if (slotRef?.dataUrl) content.push({ type: "image_url", image_url: { url: slotRef.dataUrl } });
+            const res = await fetch("https://api.openai.com/v1/chat/completions", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "Authorization": `Bearer ${cleanKey}` },
+              body: JSON.stringify({ model: "gpt-4o", response_format: { type: "json_object" }, messages: [{ role: "user", content }] })
+            });
+            const j = await res.json();
+            if (!res.ok) throw new Error(j.error?.message || "설명 생성 오류");
+            raw = j.choices?.[0]?.message?.content || "{}";
+          } else {
+            const parts = [{ text: promptText }];
+            if (slotRef?.base64) parts.push({ inlineData: { mimeType: slotRef.mimeType || "image/jpeg", data: slotRef.base64 } });
+            const j = await fetchGeminiTextWithFallback(apiKey, { contents: [{ parts }], generationConfig: { responseMimeType: "application/json" } });
+            raw = j.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+          }
+          const cleaned = raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+          return JSON.parse(cleaned);
+        };
+        const getDescIssues = (dStr) => {
+          const issues = [];
+          const lines = String(dStr || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+          if (lines.length !== 2) issues.push(`현재 ${lines.length}줄임 -> 반드시 딱 2줄(\\n 1개)로 작성`);
+          lines.forEach((ln, li) => {
+            if (ln.length < 20) issues.push(`${li + 1}번째 줄이 ${ln.length}자로 너무 짧음 -> 공백 포함 20~28자로 보강`);
+            if (ln.length > 30) issues.push(`${li + 1}번째 줄이 ${ln.length}자로 너무 김 -> 공백 포함 20~28자로 축약`);
+          });
+          if ((String(dStr || "").match(/\./g) || []).length > 1) issues.push("문장이 2개 이상임 -> 마침표 1개의 한 문장 2줄로 작성");
+          const hit = String(dStr || "").match(bannedRe);
+          if (hit) issues.push(`금지어("${hit[0]}") 포함 -> 삭제하고 자연스러운 표현으로 교체`);
+          return issues;
+        };
         btn.disabled = true;
         const origTxt = btn.textContent;
         btn.textContent = "작성 중...";
         try {
-          let out = {};
-          if (providerEl.value === "openai") {
-            const cleanKey = apiKey.replace(/[^\x21-\x7E]/g, "");
-            const res = await fetch("https://api.openai.com/v1/chat/completions", {
-              method: "POST",
-              headers: { "Content-Type": "application/json", "Authorization": `Bearer ${cleanKey}` },
-              body: JSON.stringify({ model: "gpt-4o", response_format: { type: "json_object" }, messages: [{ role: "user", content: prompt }] })
-            });
-            const j = await res.json();
-            if (!res.ok) throw new Error(j.error?.message || "설명 생성 오류");
-            out = JSON.parse(j.choices?.[0]?.message?.content || "{}");
-          } else {
-            const j = await fetchGeminiTextWithFallback(apiKey, { contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json" } });
-            out = JSON.parse(j.candidates?.[0]?.content?.parts?.[0]?.text || "{}");
+          let out = await callDescOnce(makeDescPrompt(""));
+          let issues = getDescIssues(out.desc);
+          if (issues.length > 0) {
+            out = await callDescOnce(makeDescPrompt(issues.join("\n")));
           }
           if (out.desc) {
-            document.getElementById(`ed-p${idx}-desc`).value = out.desc;
-            setVal(`p${idx}Desc`, out.desc);
+            const normDesc = String(out.desc).split(/\r?\n/).map(s => s.trim()).filter(Boolean).slice(0, 2).join("\n");
+            document.getElementById(`ed-p${idx}-desc`).value = normDesc;
+            setVal(`p${idx}Desc`, normDesc);
           }
           renderPreview();
-          setStatus("ai-status", `POINT. 0${idx} "${userTitle}"에 맞춰 설명을 바꿨어요!`, "ok");
+          setStatus("ai-status", `POINT. 0${idx} "${userTitle}"에 맞춰 2줄 설명을 바꿨어요!`, "ok");
         } catch (err) {
           setStatus("ai-status", "설명 생성 오류: " + err.message, "err");
         } finally {
@@ -831,7 +979,7 @@
         const material = inMat.value.trim() || getVal("infoMat") || "상세페이지 참조";
         const others = Array.from({ length: getPointCount() }, (_, k) => k + 1).filter(n => n !== idx).map(n => `POINT.${pad2(n)}: ${getVal("p" + n + "Title")}`).join(", ");
         const curTitle = getVal(`p${idx}Title`);
-        const prompt = `상품명: "${productName}", 재질: "${material}"\n현재 다른 포인트들(${others}) 및 기존 제목("${curTitle}")과 절대 겹치지 않는 새로운 쿠팡 상세페이지 소구점 1개만 작성해 주세요.\n규칙:\n- title: 깔끔한 명사구 5~11자 ('~가능' 금지)\n- desc: 절대 짧게 쓰지 말고 반드시 2줄(\\n 구분), 첫째 줄 공백 포함 20~26자, 둘째 줄 공백 포함 22~28자 유지 (20자 미만 절대 금지!)\n- 반드시 맞출 실제 길이 예시 (첫째 줄 21자 / 둘째 줄 23~24자):\n  "도톰하게 표현된 꽈배기 짜임 디자인으로\\n밋밋한 소파에 입체감을 더할 수 있습니다."\n- 어미: 기본은 "~할 수 있습니다", "~보관할 수 있습니다", "~사용할 수 있습니다", "~확인할 수 있습니다", "~느낄 수 있습니다" 위주로 쓰되, 문장에 억지로 끼워 맞추지 말고 가장 자연스러운 한국어로 작성하세요 (확답/과장 금지!).\n- 금지어(적합한, 다목적, 최적의, 탁월한, 효과적, 효율적, 완벽히, 극대화, 안전, 안전한, 안전하게, 안전성, 위험하지, 위험이 없, 알레르기, 알러지, 아토피, 예방, 항균, 살균, 진드기, 치료, 마모, 미관, 소각, 유아, 어린이) 절대 금지 -> 자연스러운 한국어("어울리는", "편하게 쓰는", "오염", "스크래치", "얼룩") 사용\n- JSON만 반환: {"title": "...", "desc": "..."}`;
+        const prompt = `상품명: "${productName}", 재질: "${material}"\n현재 다른 포인트들(${others}) 및 기존 제목("${curTitle}")과 절대 겹치지 않는 새로운 쿠팡 상세페이지 소구점 1개만 작성해 주세요.\n규칙:\n- title: 깔끔한 명사구 5~11자 ('~가능' 금지)\n- desc: 절대 짧게 쓰지 말고 반드시 2줄(\\n 구분), 첫째 줄 공백 포함 20~26자, 둘째 줄 공백 포함 22~28자 유지 (20자 미만 절대 금지!)\n- 반드시 맞출 실제 길이 예시 (첫째 줄 21자 / 둘째 줄 23~24자):\n  "도톰하게 표현된 꽈배기 짜임 디자인으로\\n밋밋한 소파에 입체감을 더할 수 있습니다."\n- 어미: 기본은 "~할 수 있습니다", "~보관할 수 있습니다", "~사용할 수 있습니다", "~확인할 수 있습니다", "~느낄 수 있습니다" 위주로 쓰되, 문장에 억지로 끼워 맞추지 말고 가장 자연스러운 한국어로 작성하세요 (확답/과장 금지!).\n- 금지어(적합한, 다목적, 최적의, 탁월한, 효과적, 효율적, 완벽히, 극대화, 안전, 안전한, 안전하게, 안전성, 위험, 위험한, 위험하지, 위험이 없, 날카로운, 날카롭게, 예리한, 다칠, 베일, 부상, 상처, 치명적, 알레르기, 알러지, 아토피, 예방, 항균, 살균, 진드기, 치료, 마모, 미관, 소각, 유아, 어린이) 절대 금지 -> 자연스러운 한국어("어울리는", "편하게 쓰는", "깔끔한", "정교한", "오염", "스크래치", "얼룩") 사용\n- JSON만 반환: {"title": "...", "desc": "..."}`;
         btn.disabled = true;
         const origTxt = btn.textContent;
         btn.textContent = "생성 중...";
@@ -1232,6 +1380,388 @@
       if (rBtn) { rBtn.disabled = !canRedo; rBtn.style.opacity = canRedo ? "1" : "0.45"; }
     }
 
+    const slotFilters = {};
+    const slotFilterLayers = {};
+    const slotFilterBypass = {};
+    const slotActiveMode = {};
+    const FILTER_DEFAULT = { b: 0, c: 0, s: 0, t: 0, sh: 0, gl: 0, wb: 0 };
+    const MODE_LABELS = { orig: "원본", auto: "자동조정", bright: "화사하게", cool: "깔끔·시원", crisp: "선명하게" };
+    function getSlotActiveMode(slot) {
+      return slotActiveMode[slot] || "orig";
+    }
+    function getSlotLayer(slot, mode) {
+      const m = mode || getSlotActiveMode(slot);
+      const l = slotFilterLayers[slot]?.[m];
+      return l ? { ...FILTER_DEFAULT, ...l } : { ...FILTER_DEFAULT };
+    }
+    function setSlotLayer(slot, mode, vals) {
+      if (isFilterDefault(vals)) {
+        if (slotFilterLayers[slot]) {
+          delete slotFilterLayers[slot][mode];
+          if (!Object.keys(slotFilterLayers[slot]).length) delete slotFilterLayers[slot];
+        }
+      } else {
+        if (!slotFilterLayers[slot]) slotFilterLayers[slot] = {};
+        slotFilterLayers[slot][mode] = { ...FILTER_DEFAULT, ...vals };
+      }
+      const sum = getSlotFilter(slot);
+      if (isFilterDefault(sum)) delete slotFilters[slot];
+      else slotFilters[slot] = sum;
+    }
+    function clearAllSlotLayers(slot) {
+      delete slotFilterLayers[slot];
+      delete slotFilters[slot];
+      slotActiveMode[slot] = "orig";
+    }
+    const FILTER_PRESETS = [
+      { id: "orig", label: "원본", vals: { b: 0, c: 0, s: 0, t: 0, sh: 0, gl: 0, wb: 0 } },
+      { id: "auto", label: "🪄 자동조정", dynamic: true },
+      { id: "bright", label: "✨ 화사하게", vals: { b: 0, c: 0, s: 0, t: 0, sh: 0, gl: 35, wb: 0 } },
+      { id: "cool", label: "❄️ 깔끔·시원", vals: { b: 0, c: 0, s: 0, t: 0, sh: 0, gl: 0, wb: -18 } },
+      { id: "crisp", label: "🔍 선명하게", vals: { b: 0, c: 0, s: 0, t: 0, sh: 30, gl: 0, wb: 0 } }
+    ];
+    function computeAutoFilter(slot) {
+      const im = slotImages[slot];
+      if (!im) return { b: 8, c: 10, s: 8, t: 0 };
+      try {
+        const S = 64;
+        const off = document.createElement("canvas");
+        off.width = S; off.height = S;
+        const octx = off.getContext("2d");
+        octx.drawImage(im, 0, 0, S, S);
+        const d = octx.getImageData(0, 0, S, S).data;
+        const lums = [];
+        let sumR = 0, sumG = 0, sumB = 0, sumChr = 0, cnt = 0;
+        for (let i = 0; i < d.length; i += 4) {
+          const r = d[i], g = d[i + 1], b = d[i + 2], a = d[i + 3];
+          if (a < 200) continue;
+          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+          lums.push(lum);
+          sumR += r; sumG += g; sumB += b;
+          sumChr += Math.max(r, g, b) - Math.min(r, g, b);
+          cnt++;
+        }
+        if (!cnt) return { b: 6, c: 8, s: 6, t: 0 };
+        lums.sort((x, y) => x - y);
+        const p5 = lums[Math.floor(cnt * 0.05)] || 0;
+        const p95 = lums[Math.floor(cnt * 0.95)] || 255;
+        const spread = p95 - p5;
+        const avgL = lums.reduce((a, b) => a + b, 0) / cnt;
+        const avgR = sumR / cnt, avgG = sumG / cnt, avgB = sumB / cnt;
+        const avgChr = sumChr / cnt;
+        const bVal = Math.max(-20, Math.min(28, Math.round((138 - avgL) * 0.45)));
+        const cVal = Math.max(0, Math.min(26, Math.round((215 - spread) * 0.25)));
+        const sVal = Math.max(0, Math.min(18, Math.round((55 - avgChr) * 0.32)));
+        const rbDiff = avgR - avgB;
+        const tVal = Math.abs(rbDiff) < 10 ? 0 : Math.max(-22, Math.min(22, Math.round(-rbDiff * 0.35)));
+        return { b: bVal, c: cVal, s: sVal, t: tVal };
+      } catch {
+        return { b: 8, c: 10, s: 8, t: 0 };
+      }
+    }
+    const svgTempRoot = (() => {
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("width", "0"); svg.setAttribute("height", "0");
+      svg.style.position = "absolute"; svg.style.pointerEvents = "none";
+      const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
+      svg.appendChild(defs);
+      document.body.appendChild(svg);
+      return defs;
+    })();
+    function getTempScales(t) {
+      const k = t * 0.002;
+      return {
+        r: Math.max(0.82, Math.min(1.18, 1 + k)),
+        g: Math.max(0.92, Math.min(1.08, 1 + (t > 0 ? t * 0.0004 : t * 0.0002))),
+        b: Math.max(0.82, Math.min(1.18, 1 - k))
+      };
+    }
+    function getBrightExp(b) {
+      return Math.pow(2, -b / 130);
+    }
+    function ensureSlotSvgFilter(slot, b, t, sh = 0, gl = 0, wb = 0) {
+      const id = "f-temp-" + slot;
+      let fEl = document.getElementById(id);
+      if (!fEl) {
+        fEl = document.createElementNS("http://www.w3.org/2000/svg", "filter");
+        fEl.id = id;
+        fEl.setAttribute("color-interpolation-filters", "sRGB");
+        const ct = document.createElementNS("http://www.w3.org/2000/svg", "feComponentTransfer");
+        ct.setAttribute("result", "gout");
+        ["feFuncR", "feFuncG", "feFuncB"].forEach(tag => {
+          const fn = document.createElementNS("http://www.w3.org/2000/svg", tag);
+          fn.setAttribute("type", "gamma");
+          fn.setAttribute("amplitude", "1");
+          fn.setAttribute("offset", "0");
+          ct.appendChild(fn);
+        });
+        const mat = document.createElementNS("http://www.w3.org/2000/svg", "feColorMatrix");
+        mat.setAttribute("in", "gout");
+        mat.setAttribute("type", "matrix");
+        mat.setAttribute("result", "tout");
+        const conv = document.createElementNS("http://www.w3.org/2000/svg", "feConvolveMatrix");
+        conv.setAttribute("in", "tout");
+        conv.setAttribute("order", "3");
+        conv.setAttribute("edgeMode", "duplicate");
+        conv.setAttribute("preserveAlpha", "true");
+        conv.setAttribute("result", "shout");
+        const gblur = document.createElementNS("http://www.w3.org/2000/svg", "feGaussianBlur");
+        gblur.setAttribute("in", "shout");
+        gblur.setAttribute("result", "gblur");
+        const galpha = document.createElementNS("http://www.w3.org/2000/svg", "feComponentTransfer");
+        galpha.setAttribute("in", "gblur");
+        galpha.setAttribute("result", "gfade");
+        const fnA = document.createElementNS("http://www.w3.org/2000/svg", "feFuncA");
+        fnA.setAttribute("type", "linear");
+        fnA.setAttribute("intercept", "0");
+        galpha.appendChild(fnA);
+        const blend = document.createElementNS("http://www.w3.org/2000/svg", "feBlend");
+        blend.setAttribute("in", "shout");
+        blend.setAttribute("in2", "gfade");
+        blend.setAttribute("mode", "screen");
+        fEl.appendChild(ct);
+        fEl.appendChild(mat);
+        fEl.appendChild(conv);
+        fEl.appendChild(gblur);
+        fEl.appendChild(galpha);
+        fEl.appendChild(blend);
+        svgTempRoot.appendChild(fEl);
+      }
+      const exp = getBrightExp(b).toFixed(4);
+      fEl.querySelectorAll('feComponentTransfer[result="gout"] > *').forEach(fn => fn.setAttribute("exponent", exp));
+      const { r, g, b: bs } = getTempScales(t + wb);
+      fEl.querySelector("feColorMatrix").setAttribute("values", `${r.toFixed(4)} 0 0 0 0 0 ${g.toFixed(4)} 0 0 0 0 0 ${bs.toFixed(4)} 0 0 0 0 0 1 0`);
+      const k = sh > 0 ? (sh / 100) * 0.35 : 0;
+      fEl.querySelector("feConvolveMatrix").setAttribute("kernelMatrix", `0 ${(-k).toFixed(4)} 0 ${(-k).toFixed(4)} ${(1 + 4 * k).toFixed(4)} ${(-k).toFixed(4)} 0 ${(-k).toFixed(4)} 0`);
+      fEl.querySelector("feGaussianBlur").setAttribute("stdDeviation", gl > 0 ? (2 + gl * 0.08).toFixed(2) : "0");
+      fEl.querySelector('feComponentTransfer[result="gfade"] feFuncA').setAttribute("slope", gl > 0 ? ((gl / 100) * 0.38).toFixed(3) : "0");
+      return id;
+    }
+    function getSlotFilter(slot) {
+      const layers = slotFilterLayers[slot];
+      if (!layers) return slotFilters[slot] ? { ...FILTER_DEFAULT, ...slotFilters[slot] } : { ...FILTER_DEFAULT };
+      const sum = { ...FILTER_DEFAULT };
+      Object.values(layers).forEach(l => {
+        if (!l) return;
+        sum.b += Number(l.b) || 0;
+        sum.c += Number(l.c) || 0;
+        sum.s += Number(l.s) || 0;
+        sum.t += Number(l.t) || 0;
+        sum.sh += Number(l.sh) || 0;
+        sum.gl += Number(l.gl) || 0;
+        sum.wb += Number(l.wb) || 0;
+      });
+      sum.b = Math.max(-80, Math.min(80, sum.b));
+      sum.c = Math.max(-80, Math.min(80, sum.c));
+      sum.s = Math.max(-100, Math.min(100, sum.s));
+      sum.t = Math.max(-80, Math.min(80, sum.t));
+      sum.wb = Math.max(-60, Math.min(60, sum.wb));
+      sum.sh = Math.max(-100, Math.min(100, sum.sh));
+      sum.gl = Math.max(0, Math.min(100, sum.gl));
+      return sum;
+    }
+    function isFilterDefault(f) {
+      return f.b === 0 && f.c === 0 && f.s === 0 && f.t === 0 && (f.sh || 0) === 0 && (f.gl || 0) === 0 && (f.wb || 0) === 0;
+    }
+    function getSlotFilterCss(slot, includeSvg = true) {
+      if (slotFilterBypass[slot]) return "none";
+      const f = getSlotFilter(slot);
+      if (isFilterDefault(f)) return "none";
+      const parts = [];
+      if (f.c !== 0) parts.push(`contrast(${(100 + f.c * 0.45).toFixed(1)}%)`);
+      if (f.s !== 0) parts.push(`saturate(${(100 + f.s * 0.45).toFixed(1)}%)`);
+      if (f.sh < 0) parts.push(`blur(${((-f.sh) / 100 * 3.5).toFixed(2)}px)`);
+      if (includeSvg && (f.b !== 0 || f.t !== 0 || f.sh > 0 || (f.gl || 0) > 0 || (f.wb || 0) !== 0)) {
+        parts.push(`url(#${ensureSlotSvgFilter(slot, f.b, f.t, f.sh, f.gl || 0, f.wb || 0)})`);
+      }
+      return parts.length ? parts.join(" ") : "none";
+    }
+    function syncFilterThumb(slot) {
+      const css = getSlotFilterCss(slot);
+      const th = document.getElementById("thumb-" + slot);
+      if (th) th.style.filter = css;
+      if (slot === "size") {
+        const th2 = document.getElementById("thumb-size2");
+        if (th2) th2.style.filter = css;
+      }
+    }
+    function syncFilterUI(slot) {
+      const box = document.querySelector(`.filter-box[data-filter-slot="${slot}"]`);
+      const mode = getSlotActiveMode(slot);
+      const layer = getSlotLayer(slot, mode);
+      const total = getSlotFilter(slot);
+      if (box) {
+        box.classList.toggle("active", !isFilterDefault(total));
+        ["b", "c", "s", "t", "sh", "gl", "wb"].forEach(k => {
+          const inp = box.querySelector(`input[type="range"][data-fk="${k}"]`);
+          const numIn = box.querySelector(`input[type="number"][data-fk="${k}"]`);
+          if (inp) inp.value = String(layer[k] || 0);
+          if (numIn && document.activeElement !== numIn) numIn.value = String(layer[k] || 0);
+        });
+        const gridEl = box.querySelector(".filter-grid");
+        if (gridEl) gridEl.style.display = mode === "auto" ? "none" : "grid";
+        const shRow = box.querySelector(".filter-sharp-row");
+        const glRow = box.querySelector(".filter-glow-row");
+        const wbRow = box.querySelector(".filter-wb-row");
+        if (glRow) glRow.style.display = mode === "bright" ? "flex" : "none";
+        if (wbRow) wbRow.style.display = mode === "cool" ? "flex" : "none";
+        if (shRow) shRow.style.display = mode === "crisp" ? "flex" : "none";
+        const rBtn = box.querySelector(".filter-reset-btn");
+        if (rBtn) rBtn.textContent = `${MODE_LABELS[mode] || "작업"} 초기화`;
+        box.querySelectorAll(".filter-preset-btn").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.preset === mode);
+        });
+      }
+      syncFilterThumb(slot);
+    }
+    function createFilterBox(slot, labelText, extraAttr) {
+      const det = document.createElement("details");
+      det.className = "filter-box";
+      det.dataset.filterSlot = slot;
+      if (extraAttr) det.setAttribute(extraAttr.name, extraAttr.value);
+      const presetBtns = FILTER_PRESETS.map(p => `<button type="button" class="filter-preset-btn${p.id === "orig" ? " active" : ""}" data-preset="${p.id}">${p.label}</button>`).join("");
+      det.innerHTML = `
+        <summary>
+          <span>❤️ 사진 보정하기(밝기·채도 등)</span>
+          <span style="display:flex;align-items:center;gap:5px;">
+            <button type="button" class="filter-compare-btn" title="누르고 있는 동안 원본과 비교">👁 원본비교</button>
+            <button type="button" class="filter-reset-all-btn" title="모든 효과와 기본값 초기화">전체 초기화</button>
+            <span class="filter-badge">● 적용됨</span>
+          </span>
+        </summary>
+        <div class="filter-presets">${presetBtns}</div>
+        <div class="filter-row filter-glow-row" style="display:none;margin-top:8px;">
+          <span class="filter-row-head"><span>✨ 포근·뽀샤시 (글로우)</span><input type="number" class="filter-num-in" min="0" max="100" step="1" value="0" data-fk="gl"></span>
+          <input type="range" min="0" max="100" step="1" value="0" data-fk="gl" title="더블클릭하면 0으로 돌아가요">
+        </div>
+        <div class="filter-row filter-wb-row" style="display:none;margin-top:8px;">
+          <span class="filter-row-head"><span>❄️ 화이트밸런스 (시원↔따뜻)</span><input type="number" class="filter-num-in" min="-50" max="50" step="1" value="0" data-fk="wb"></span>
+          <input type="range" min="-50" max="50" step="1" value="0" data-fk="wb" title="더블클릭하면 0으로 돌아가요">
+        </div>
+        <div class="filter-row filter-sharp-row" style="display:none;margin-top:8px;">
+          <span class="filter-row-head"><span>🔍 흐릿 ↔ 선명도</span><input type="number" class="filter-num-in" min="-100" max="100" step="1" value="0" data-fk="sh"></span>
+          <input type="range" min="-100" max="100" step="1" value="0" data-fk="sh" title="더블클릭하면 0으로 돌아가요">
+        </div>
+        <div class="filter-grid">
+          <div class="filter-row">
+            <span class="filter-row-head"><span>밝기</span><input type="number" class="filter-num-in" min="-50" max="60" step="1" value="0" data-fk="b"></span>
+            <input type="range" min="-50" max="60" step="1" value="0" data-fk="b" title="더블클릭하면 0으로 돌아가요">
+          </div>
+          <div class="filter-row">
+            <span class="filter-row-head"><span>대비(명도)</span><input type="number" class="filter-num-in" min="-50" max="60" step="1" value="0" data-fk="c"></span>
+            <input type="range" min="-50" max="60" step="1" value="0" data-fk="c" title="더블클릭하면 0으로 돌아가요">
+          </div>
+          <div class="filter-row">
+            <span class="filter-row-head"><span>채도</span><input type="number" class="filter-num-in" min="-100" max="100" step="1" value="0" data-fk="s"></span>
+            <input type="range" min="-100" max="100" step="1" value="0" data-fk="s" title="더블클릭하면 0으로 돌아가요">
+          </div>
+          <div class="filter-row">
+            <span class="filter-row-head"><span>색온도 (차가움↔따뜻함)</span><input type="number" class="filter-num-in" min="-50" max="50" step="1" value="0" data-fk="t"></span>
+            <input type="range" min="-50" max="50" step="1" value="0" data-fk="t" title="더블클릭하면 0으로 돌아가요">
+          </div>
+        </div>
+        <button type="button" class="filter-reset-btn">작업 초기화</button>
+      `;
+      const applyFilterVal = (fk, rawVal, min, max) => {
+        let v = Number(rawVal);
+        if (!Number.isFinite(v)) return;
+        v = Math.max(min, Math.min(max, Math.round(v)));
+        const mode = getSlotActiveMode(slot);
+        const cur = getSlotLayer(slot, mode);
+        cur[fk] = v;
+        setSlotLayer(slot, mode, cur);
+        syncFilterUI(slot);
+        renderPreview();
+      };
+      const cmpBtn = det.querySelector(".filter-compare-btn");
+      if (cmpBtn) {
+        const setHold = on => {
+          slotFilterBypass[slot] = on;
+          cmpBtn.classList.toggle("holding", on);
+          cmpBtn.textContent = on ? "👁 원본 보는 중" : "👁 원본비교";
+          syncFilterThumb(slot);
+          renderPreview();
+        };
+        cmpBtn.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); });
+        cmpBtn.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); setHold(true); });
+        cmpBtn.addEventListener("pointerup", e => { e.stopPropagation(); setHold(false); });
+        cmpBtn.addEventListener("pointerleave", () => { if (slotFilterBypass[slot]) setHold(false); });
+        cmpBtn.addEventListener("pointercancel", () => { if (slotFilterBypass[slot]) setHold(false); });
+      }
+      const resetAllBtn = det.querySelector(".filter-reset-all-btn");
+      if (resetAllBtn) {
+        resetAllBtn.addEventListener("click", e => {
+          e.preventDefault(); e.stopPropagation();
+          clearAllSlotLayers(slot);
+          syncFilterUI(slot);
+          renderPreview();
+        });
+      }
+      det.querySelectorAll(".filter-preset-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const p = FILTER_PRESETS.find(x => x.id === btn.dataset.preset);
+          if (!p) return;
+          slotActiveMode[slot] = p.id;
+          if (p.dynamic) {
+            const auto = computeAutoFilter(slot);
+            setSlotLayer(slot, "auto", { ...FILTER_DEFAULT, b: auto.b, c: auto.c, s: auto.s, t: auto.t });
+          } else if (p.id !== "orig") {
+            const existing = slotFilterLayers[slot]?.[p.id];
+            if (!existing || isFilterDefault(existing)) {
+              setSlotLayer(slot, p.id, { ...p.vals });
+            }
+          }
+          syncFilterUI(slot);
+          renderPreview();
+        });
+      });
+      det.querySelectorAll('input[type="range"]').forEach(inp => {
+        inp.addEventListener("input", () => applyFilterVal(inp.dataset.fk, inp.value, Number(inp.min), Number(inp.max)));
+        inp.addEventListener("dblclick", () => applyFilterVal(inp.dataset.fk, 0, Number(inp.min), Number(inp.max)));
+      });
+      det.querySelectorAll('input[type="number"]').forEach(numIn => {
+        numIn.addEventListener("input", () => {
+          if (numIn.value === "" || numIn.value === "-") return;
+          applyFilterVal(numIn.dataset.fk, numIn.value, Number(numIn.min), Number(numIn.max));
+        });
+        numIn.addEventListener("change", () => {
+          if (numIn.value === "" || numIn.value === "-") numIn.value = "0";
+          applyFilterVal(numIn.dataset.fk, numIn.value, Number(numIn.min), Number(numIn.max));
+          syncFilterUI(slot);
+        });
+      });
+      det.querySelector(".filter-reset-btn").addEventListener("click", () => {
+        const mode = getSlotActiveMode(slot);
+        setSlotLayer(slot, mode, { ...FILTER_DEFAULT });
+        syncFilterUI(slot);
+        renderPreview();
+      });
+      return det;
+    }
+    (function mountAllFilterBoxes() {
+      const heroTitleField = document.getElementById("ed-title")?.closest(".field");
+      if (heroTitleField) heroTitleField.insertAdjacentElement("afterend", createFilterBox("hero", "인트로 사진"));
+      const beforeCap = document.getElementById("ed-before-cap")?.closest(".field");
+      if (beforeCap) beforeCap.insertAdjacentElement("afterend", createFilterBox("before", "BEFORE 사진"));
+      const afterCap = document.getElementById("ed-after-cap")?.closest(".field");
+      if (afterCap) afterCap.insertAdjacentElement("afterend", createFilterBox("after", "AFTER 사진"));
+      for (let i = 1; i <= 10; i++) {
+        const pDescField = document.getElementById(`ed-p${i}-desc`)?.closest(".field");
+        if (pDescField) pDescField.insertAdjacentElement("afterend", createFilterBox(`p${i}`, `P${i} 사진`));
+      }
+      for (let d = 1; d <= 4; d++) {
+        const dRow = document.querySelector(`[data-drow="${d}"]`);
+        if (dRow) {
+          const fb = createFilterBox(`d${d}`, `디테일 ${d} 사진`, { name: "data-drow-filter", value: String(d) });
+          fb.style.marginBottom = "8px";
+          dRow.insertAdjacentElement("afterend", fb);
+        }
+      }
+      const sizeNoteField = document.getElementById("ed-size-note")?.closest(".field");
+      if (sizeNoteField) sizeNoteField.insertAdjacentElement("beforebegin", createFilterBox("size", "SIZE 사진"));
+      syncDetailRows();
+    })();
+
     function setSlotDataUrl(slot, dataUrl, opts = {}) {
       if (!opts.skipHistory) {
         if (!slotHistory[slot]) slotHistory[slot] = { list: [], idx: -1 };
@@ -1257,6 +1787,7 @@
           const clr = document.getElementById("size-clear-btn");
           if (clr) clr.style.display = "inline-block";
         }
+        syncFilterThumb(slot);
         renderPreview();
       };
       img.src = dataUrl;
@@ -1325,7 +1856,7 @@ ${dimsVal ? `실제 제품 크기: "${dimsVal} ${unitVal}" (매우 중요: 모�
    - **재질에 안 맞는 허위·어색한 표현 절대 금지!**: 입력된 재질("${material}")과 상품명("${productName}")의 실제 물성에 딱 맞는 표현만 쓰세요!
      · **스테인리스 스틸·금속·알루미늄·철제·공구·나사·시계줄** 등 단단한 재질에 "부드러운 촉감", "폭신한", "포근한", "따뜻한 질감" 같은 천·쿠션 표현 절대 금지! -> 대신 "깔끔한 금속 마감", "탄탄한 스테인리스 소재", "안정적인 잠금 버클", "손목에 맞춘 길이 조절", "견고한 연결 링크" 등 실제 재질에 맞는 표현만 사용!
      · 반대로 **천·니트·쿠션·패브릭** 등 부드러운 재질에 "날카로운", "단단한 금속성" 같은 어색한 표현 금지!
-   - 딱딱한 AI·GPT 번역투·전문용어 절대 금지: "미관을 해치는", "마모", "소각", "파손", "내마모성", "인장강도", "챔질", **"적합한", "다목적", "최적의", "탁월한", "효과적으로", "효율적인", "완벽히", "극대화"** 같은 어색한 GPT 말투 절대 금지! 대신 한국 쇼핑몰 실무자가 쓰는 자연스럽고 쉬운 말("오염", "스크래치", "얼룩", "흠집", "먼지", "미끄럼", "어울리는", "다양하게 쓰기 좋은", "편하게 쓰는")로 풀어서 작성하세요.
+   - 딱딱한 AI·GPT 번역투·전문용어 절대 금지: "미관을 해치는", "마모", "소각", "파손", "내마모성", "인장강도", "챔질", **"적합한", "다목적", "최적의", "탁월한", "효과적으로", "효율적인", "완벽히", "극대화"** 같은 어색한 GPT 말투 절대 금지! 또한 칼날이 포함된 제품이어도 **"날카로운", "날카롭게", "예리한", "위험한", "위험", "다칠", "베일", "부상", "상처"** 같은 위험해 보이는 표현도 절대 금지하고 "깔끔한", "정교한", "정확한", "매끈한"으로 순화하세요. 대신 한국 쇼핑몰 실무자가 쓰는 자연스럽고 쉬운 말("오염", "스크래치", "얼룩", "흠집", "먼지", "미끄럼", "어울리는", "다양하게 쓰기 좋은", "편하게 쓰는")로 풀어서 작성하세요.
    - 어미/표현 스타일: 문장이 자연스럽게 이어지는 게 최우선입니다! 딱딱한 단정형("유지합니다", "제공합니다", "장착합니다", "위험이 없습니다", "돕습니다")은 절대 피하고, 기본은 **"~유지할 수 있습니다", "~할 수 있습니다", "~보관할 수 있습니다", "~사용할 수 있습니다", "~확인할 수 있습니다", "~느낄 수 있습니다"** 위주로 쓰되 억지로 끼워 맞추지 말고 문맥상 '~더해줍니다'·'~받쳐줍니다'가 훨씬 자연스러운 경우엔 1~2개만 자연스럽게 섞어 쓰세요.
 1-1. [필수 준수 - 과대광고/법적 금지 표현] 아래 표현은 절대 사용 금지!
    - 어린이/유아 관련 단어 절대 금지: "어린아이", "아이들", "어린이", "유아", "아기", "키즈" 등
@@ -1488,7 +2019,7 @@ JSON 스키마:
         ? await callOpenAICopy(apiKey, productName, material, activeSrcs)
         : await callGeminiCopy(apiKey, productName, material, activeSrcs);
       // Auto-check length (<19 chars) or banned/stiff AI wording before spending image credits
-      const badWordRe = /마모|미관|소각|적합한|적합|다목적|최적의|탁월한|효과적|효율적|완벽히|극대화|안전하|안전한|안전하게|안전성|안전|위험하지|위험\s*없|위험이\s*없|알레르기|알러지|아토피|예방|항균|살균|진드기|치료|장착합니다|돕습니다|완벽|100%|절대|무조건|유아|어린이|아기|어린아이|아이들|응급|자외선|UV/;
+      const badWordRe = /마모|미관|소각|적합한|적합|다목적|최적의|탁월한|효과적|효율적|완벽히|극대화|안전하|안전한|안전하게|안전성|안전|위험하지|위험\s*없|위험이\s*없|위험한|위험하|위험|날카로운|날카롭게|날카로|예리한|예리하|다칠|베일|부상|상처|치명적|알레르기|알러지|아토피|예방|항균|살균|진드기|치료|장착합니다|돕습니다|완벽|100%|절대|무조건|유아|어린이|아기|어린아이|아이들|응급|자외선|UV/;
       const hardMatRe = /스테인리스|스텐|스틸|금속|알루미늄|철제|티타늄|황동|구리|공구|드릴|나사|볼트|너트|시계줄|메탈/i.test(`${productName} ${material}`);
       const softMismatchRe = /부드러운\s*촉감|폭신|포근|부드럽게\s*닿/;
       const stiffEndingRe = /(유지합니다|제공합니다|보관합니다|사용합니다|방지합니다|보호합니다|차단합니다|개선합니다|장착합니다|돕습니다)[.!]?\s*$/;
@@ -1529,7 +2060,7 @@ JSON 스키마:
             if (badWordRe.test(String(pt.desc || "")) || badWordRe.test(String(pt.title || ""))) issues.push("금지어 포함");
             return issues.length ? `POINT.${pad2(idx+1)}: ${issues.join(", ")}` : "";
           }).filter(Boolean).join("\n");
-          const fixPrompt = `아래 쿠팡 상세페이지 배지(badge)와 포인트 ${pts.length}개(points)에서 지적된 문제를 전부 고쳐서 다시 작성해 주세요.\n[지적된 문제 - 반드시 전부 수정!]\n${badgeShort ? "- badge가 10자 미만이거나 금지어가 있습니다. 10~16자로 늘리세요.\n" : ""}${badList}\n\n상품명: "${productName}", 재질: "${material}"\n규칙:\n0. badge: 반드시 공백 포함 10~16자의 제품 맞춤형 자연스러운 문구\n1. 재질 물성 일치: 스테인리스·스틸·금속·시계줄·공구·나사 같은 단단한 재질에 "부드러운 촉감", "폭신한", "포근한", "부드럽게 닿아" 같은 천·쿠션 표현 절대 금지 -> "깔끔한 금속 마감", "견고한 버클 잠금", "탄탄한 스틸 소재" 등 실제 재질에 맞게 작성!\n2. title: 공백 포함 4~8자(최대 9자)의 짧고 직관적인 한국 쇼핑몰 명사구 ("내구성 있는 스테인리스 소재"->"스테인리스 소재", "쉽게 교체 가능한 디자인"->"교체형 시계줄", "개별 길이 맞춤 조정"->"편리한 길이조절"처럼 쓸데없는 수식어·'~가능'·'~있는' 절대 금지!)\n3. desc: 절대 짧게 쓰지 말고 반드시 2줄(\\n 구분), **첫째 줄 공백 포함 20~26자, 둘째 줄 공백 포함 22~28자** 유지! (10~18자처럼 짧게 쓰면 무조건 탈락!)\n4. 반드시 맞출 길이 예시 (21자 / 24자): "안쪽과 바깥쪽에 각각 경사 눈금을 적용해\\n전후와 좌우 기울기를 함께 확인할 수 있습니다."\n5. 어미 균형: 억지로 끼워 맞추지 말고 자연스럽게 쓰되, '~줍니다'가 과반수 몰리지 않게 기본은 '~할 수 있습니다', '~보관할 수 있습니다', '~사용할 수 있습니다', '~확인할 수 있습니다', '~느낄 수 있습니다' 위주로 작성\n6. 금지어(적합한, 다목적, 최적의, 탁월한, 효과적, 효율적, 완벽히, 극대화, 안전, 안전한, 안전하게, 안전성, 위험하지, 위험이 없, 알레르기, 알러지, 아토피, 예방, 항균, 살균, 진드기, 치료, 마모, 미관, 소각, 확답/과장, 유아/어린이) 절대 금지\n7. JSON만 반환: {"badge": "...", "points": [{"title": "...", "desc": "..."}, ...]}\n\n현재 데이터:\n${JSON.stringify({ badge: plan?.badge || "", points: pts })}`;
+          const fixPrompt = `아래 쿠팡 상세페이지 배지(badge)와 포인트 ${pts.length}개(points)에서 지적된 문제를 전부 고쳐서 다시 작성해 주세요.\n[지적된 문제 - 반드시 전부 수정!]\n${badgeShort ? "- badge가 10자 미만이거나 금지어가 있습니다. 10~16자로 늘리세요.\n" : ""}${badList}\n\n상품명: "${productName}", 재질: "${material}"\n규칙:\n0. badge: 반드시 공백 포함 10~16자의 제품 맞춤형 자연스러운 문구\n1. 재질 물성 일치: 스테인리스·스틸·금속·시계줄·공구·나사 같은 단단한 재질에 "부드러운 촉감", "폭신한", "포근한", "부드럽게 닿아" 같은 천·쿠션 표현 절대 금지 -> "깔끔한 금속 마감", "견고한 버클 잠금", "탄탄한 스틸 소재" 등 실제 재질에 맞게 작성!\n2. title: 공백 포함 4~8자(최대 9자)의 짧고 직관적인 한국 쇼핑몰 명사구 ("내구성 있는 스테인리스 소재"->"스테인리스 소재", "쉽게 교체 가능한 디자인"->"교체형 시계줄", "개별 길이 맞춤 조정"->"편리한 길이조절"처럼 쓸데없는 수식어·'~가능'·'~있는' 절대 금지!)\n3. desc: 절대 짧게 쓰지 말고 반드시 2줄(\\n 구분), **첫째 줄 공백 포함 20~26자, 둘째 줄 공백 포함 22~28자** 유지! (10~18자처럼 짧게 쓰면 무조건 탈락!)\n4. 반드시 맞출 길이 예시 (21자 / 24자): "안쪽과 바깥쪽에 각각 경사 눈금을 적용해\\n전후와 좌우 기울기를 함께 확인할 수 있습니다."\n5. 어미 균형: 억지로 끼워 맞추지 말고 자연스럽게 쓰되, '~줍니다'가 과반수 몰리지 않게 기본은 '~할 수 있습니다', '~보관할 수 있습니다', '~사용할 수 있습니다', '~확인할 수 있습니다', '~느낄 수 있습니다' 위주로 작성\n6. 금지어(적합한, 다목적, 최적의, 탁월한, 효과적, 효율적, 완벽히, 극대화, 안전, 안전한, 안전하게, 안전성, 위험, 위험한, 위험하지, 위험이 없, 날카로운, 날카롭게, 예리한, 다칠, 베일, 부상, 상처, 치명적, 알레르기, 알러지, 아토피, 예방, 항균, 살균, 진드기, 치료, 마모, 미관, 소각, 확답/과장, 유아/어린이) 절대 금지 -> 칼날이 포함된 제품이어도 '깔끔한', '정교한', '정확한', '매끈한'으로 순화\n7. JSON만 반환: {"badge": "...", "points": [{"title": "...", "desc": "..."}, ...]}\n\n현재 데이터:\n${JSON.stringify({ badge: plan?.badge || "", points: pts })}`;
           let fixedTxt = "";
           if (providerEl.value === "openai") {
             const cleanKey = apiKey.replace(/[^\x21-\x7E]/g, "");
@@ -1599,7 +2130,8 @@ JSON 스키마:
     }
 
     document.getElementById("reset-all-btn").addEventListener("click", () => {
-      if (!confirm("API 키는 그대로 두고, 입력한 상품명·사진·결과만 초기화할까요?")) return;
+      if (!confirm("저장된 API 키까지 포함해서 입력한 상품명·사진·결과·설정을 전부 초기화할까요?")) return;
+      apiKeyEl.value = "";
       inName.value = "";
       inMat.value = "";
       globalSpecEl.value = "";
@@ -1622,6 +2154,8 @@ JSON 스키마:
         }
       }
       Object.keys(slotImages).forEach(k => delete slotImages[k]);
+      Object.keys(slotFilters).forEach(k => { clearAllSlotLayers(k); syncFilterUI(k); });
+      Object.keys(slotFilterLayers).forEach(k => { clearAllSlotLayers(k); syncFilterUI(k); });
       Object.keys(slotHistory).forEach(k => { delete slotHistory[k]; syncHistoryButtons(k); });
       Object.keys(slotRefImages).forEach(k => delete slotRefImages[k]);
       Object.keys(slotPrompts).forEach(k => delete slotPrompts[k]);
@@ -1634,14 +2168,14 @@ JSON 스키마:
       const clr = document.getElementById("size-clear-btn");
       if (clr) clr.style.display = "none";
 
-      const keepKeys = new Set(["apiKey", "apiKey_openai", "apiKey_gemini", "provider", "openaiQuality", "imgModel"]);
       try {
         Object.keys(localStorage).forEach(k => {
-          if (k.startsWith(KEY_STORE) && !keepKeys.has(k.slice(KEY_STORE.length))) {
+          if (k.startsWith(KEY_STORE)) {
             localStorage.removeItem(k);
           }
         });
       } catch {}
+      applyLabelStyle("plain");
       document.querySelectorAll(".mood-sel").forEach(s => { s.value = "auto"; });
       if (topPointCountEl) { topPointCountEl.value = "5"; syncPointRows(); }
       fieldMap.forEach(([id, key]) => {
@@ -1653,7 +2187,7 @@ JSON 스키마:
         if (im) im.removeAttribute("src");
       });
       renderPreview();
-      setStatus("ai-status", "새 상품 작업할 수 있게 싹 초기화했어요! (API 키 유지됨)", "ok");
+      setStatus("ai-status", "API 키까지 전부 포함해서 싹 초기화했어요!", "ok");
     });
 
     document.getElementById("regen-mid-copy-btn").addEventListener("click", async () => {
@@ -1898,7 +2432,9 @@ ${globalSpec ? `판매자 공통 요청: "${globalSpec}"` : ""}
     function renderPreview() {
       document.getElementById("pv-badge").textContent = getVal("edBadge");
       document.getElementById("pv-title").textContent = getVal("edTitle");
-      if (slotImages.hero) document.getElementById("pv-hero-img").src = slotImages.hero.src;
+      const heroPvImg = document.getElementById("pv-hero-img");
+      if (slotImages.hero) heroPvImg.src = slotImages.hero.src;
+      heroPvImg.style.filter = getSlotFilterCss("hero");
 
       const midMode = getVal("edMidMode") || "checkpoint";
       document.getElementById("pv-check-sec").classList.toggle("hidden", midMode === "none");
@@ -1921,8 +2457,12 @@ ${globalSpec ? `판매자 공통 요청: "${globalSpec}"` : ""}
         document.getElementById("pv-check-q").textContent = getVal("edBaTitle");
         document.getElementById("pv-check-body").classList.add("hidden");
         document.getElementById("pv-ba-body").classList.remove("hidden");
-        if (slotImages.before) document.getElementById("pv-before-img").src = slotImages.before.src;
-        if (slotImages.after) document.getElementById("pv-after-img").src = slotImages.after.src;
+        const bfPv = document.getElementById("pv-before-img");
+        const afPv = document.getElementById("pv-after-img");
+        if (slotImages.before) bfPv.src = slotImages.before.src;
+        if (slotImages.after) afPv.src = slotImages.after.src;
+        bfPv.style.filter = getSlotFilterCss("before");
+        afPv.style.filter = getSlotFilterCss("after");
         document.getElementById("pv-before-cap").textContent = getVal("edBeforeCap");
         document.getElementById("pv-after-cap").textContent = getVal("edAfterCap");
       }
@@ -1932,10 +2472,12 @@ ${globalSpec ? `판매자 공통 요청: "${globalSpec}"` : ""}
       for (let i = 1; i <= getPointCount(); i++) {
         const sec = document.createElement("div");
         sec.className = "pv-point";
-        sec.innerHTML = `<div class="pv-point-num">POINT. ${pad2(i)}</div><h3 class="pv-point-title"></h3><p class="pv-point-desc"></p><img class="pv-img" alt="">`;
+        sec.innerHTML = `<div class="pv-point-num" data-num="${pad2(i)}">POINT. ${pad2(i)}</div><h3 class="pv-point-title"></h3><p class="pv-point-desc"></p><img class="pv-img" alt="">`;
         sec.querySelector(".pv-point-title").textContent = getVal(`p${i}Title`);
         sec.querySelector(".pv-point-desc").textContent = getVal(`p${i}Desc`);
-        if (slotImages["p" + i]) sec.querySelector("img").src = slotImages["p" + i].src;
+        const pImg = sec.querySelector("img");
+        if (slotImages["p" + i]) pImg.src = slotImages["p" + i].src;
+        pImg.style.filter = getSlotFilterCss("p" + i);
         pvPoints.appendChild(sec);
       }
 
@@ -1945,6 +2487,7 @@ ${globalSpec ? `판매자 공통 요청: "${globalSpec}"` : ""}
         const im = document.createElement("img");
         im.className = cls;
         if (slotImages[k]) im.src = slotImages[k].src;
+        im.style.filter = getSlotFilterCss(k);
         return im;
       };
       dBody.innerHTML = "";
@@ -1970,7 +2513,9 @@ ${globalSpec ? `판매자 공통 요청: "${globalSpec}"` : ""}
         });
       }
 
-      if (slotImages.size) document.getElementById("pv-size-img").src = slotImages.size.src;
+      const szPvImg = document.getElementById("pv-size-img");
+      if (slotImages.size) szPvImg.src = slotImages.size.src;
+      szPvImg.style.filter = getSlotFilterCss("size");
       document.getElementById("pv-size-note").textContent = getVal("edSizeNote");
 
       const rows = [["상품명", getVal("infoName")], ["구성", getVal("infoComp")], ["사이즈", getVal("infoSize")], ["재질", getVal("infoMat")], ["제조국", getVal("infoOrig")]];
@@ -2197,7 +2742,80 @@ ${globalSpec ? `판매자 공통 요청: "${globalSpec}"` : ""}
         }
         const scale = Math.max(w / im.width, h / im.height);
         const sw = w / scale, sh = h / scale;
-        ctx.drawImage(im, (im.width - sw)/2, (im.height - sh)/2, sw, sh, x, y, w, h);
+        const f = getSlotFilter(slot);
+        if (f.b !== 0 || f.t !== 0 || f.sh > 0 || (f.gl || 0) > 0 || (f.wb || 0) !== 0) {
+          try {
+            const ow = Math.max(1, Math.round(w)), oh = Math.max(1, Math.round(h));
+            const off = document.createElement("canvas");
+            off.width = ow; off.height = oh;
+            const octx = off.getContext("2d");
+            octx.filter = getSlotFilterCss(slot, false);
+            octx.drawImage(im, (im.width - sw)/2, (im.height - sh)/2, sw, sh, 0, 0, ow, oh);
+            octx.filter = "none";
+            const imgData = octx.getImageData(0, 0, ow, oh);
+            const d = imgData.data;
+            const effT = (f.t || 0) + (f.wb || 0);
+            if (f.b !== 0 || effT !== 0) {
+              const exp = getBrightExp(f.b);
+              const { r: rs, g: gs, b: bs } = getTempScales(effT);
+              const lutR = new Uint8ClampedArray(256);
+              const lutG = new Uint8ClampedArray(256);
+              const lutB = new Uint8ClampedArray(256);
+              for (let v = 0; v < 256; v++) {
+                const gVal = f.b !== 0 ? Math.pow(v / 255, exp) * 255 : v;
+                lutR[v] = Math.min(255, Math.round(gVal * rs));
+                lutG[v] = Math.min(255, Math.round(gVal * gs));
+                lutB[v] = Math.min(255, Math.round(gVal * bs));
+              }
+              for (let p = 0; p < d.length; p += 4) {
+                d[p] = lutR[d[p]];
+                d[p + 1] = lutG[d[p + 1]];
+                d[p + 2] = lutB[d[p + 2]];
+              }
+            }
+            if (f.sh > 0) {
+              const srcCopy = new Uint8ClampedArray(d);
+              const k = (f.sh / 100) * 0.35;
+              const center = 1 + 4 * k;
+              const row = ow * 4;
+              for (let yy = 1; yy < oh - 1; yy++) {
+                for (let xx = 1; xx < ow - 1; xx++) {
+                  const idx = yy * row + xx * 4;
+                  for (let ch = 0; ch < 3; ch++) {
+                    const val = srcCopy[idx + ch] * center
+                      - srcCopy[idx - row + ch] * k
+                      - srcCopy[idx + row + ch] * k
+                      - srcCopy[idx - 4 + ch] * k
+                      - srcCopy[idx + 4 + ch] * k;
+                    d[idx + ch] = val < 0 ? 0 : (val > 255 ? 255 : val);
+                  }
+                }
+              }
+            }
+            octx.putImageData(imgData, 0, 0);
+            if ((f.gl || 0) > 0) {
+              const blurOff = document.createElement("canvas");
+              blurOff.width = ow; blurOff.height = oh;
+              const bctx = blurOff.getContext("2d");
+              bctx.filter = `blur(${(2 + f.gl * 0.08).toFixed(2)}px)`;
+              bctx.drawImage(off, 0, 0);
+              octx.save();
+              octx.globalAlpha = (f.gl / 100) * 0.38;
+              octx.globalCompositeOperation = "screen";
+              octx.drawImage(blurOff, 0, 0);
+              octx.restore();
+            }
+            ctx.drawImage(off, x, y, w, h);
+          } catch {
+            ctx.filter = getSlotFilterCss(slot, false);
+            ctx.drawImage(im, (im.width - sw)/2, (im.height - sh)/2, sw, sh, x, y, w, h);
+            ctx.filter = "none";
+          }
+        } else {
+          ctx.filter = getSlotFilterCss(slot, false);
+          ctx.drawImage(im, (im.width - sw)/2, (im.height - sh)/2, sw, sh, x, y, w, h);
+          ctx.filter = "none";
+        }
         ctx.restore();
       };
 
@@ -2221,11 +2839,93 @@ ${globalSpec ? `판매자 공통 요청: "${globalSpec}"` : ""}
       drawCover("hero", 0, y, W, heroH); y += heroH + heroGap;
       slices.push({ y0: 0, y1: y });
 
+      function drawSectionLabel(text, cx, cy, fontPx, numText) {
+        const st = getLabelStyle();
+        ctx.save();
+        ctx.font = `800 ${fontPx}px Pretendard, Malgun Gothic, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        const tw = ctx.measureText(text).width;
+        const th = fontPx;
+        if (st === "pill") {
+          const bx = cx - tw / 2 - 34, by = cy - th / 2 - 14, bw = tw + 68, bh = th + 28;
+          ctx.fillStyle = tMain;
+          ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, bh / 2); ctx.fill();
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillText(text, cx, cy + 1);
+        } else if (st === "soft") {
+          const bx = cx - tw / 2 - 30, by = cy - th / 2 - 13, bw = tw + 60, bh = th + 26;
+          ctx.fillStyle = tSoft; ctx.strokeStyle = tMain; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 14); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = tMain;
+          ctx.fillText(text, cx, cy + 1);
+        } else if (st === "lines") {
+          ctx.fillStyle = tMain;
+          ctx.fillText(text, cx, cy + 1);
+          ctx.strokeStyle = tMain; ctx.lineWidth = 4; ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(cx - tw / 2 - 76, cy); ctx.lineTo(cx - tw / 2 - 20, cy);
+          ctx.moveTo(cx + tw / 2 + 20, cy); ctx.lineTo(cx + tw / 2 + 76, cy);
+          ctx.stroke();
+        } else if (st === "darkbox") {
+          const bx = cx - tw / 2 - 30, by = cy - th / 2 - 13, bw = tw + 60, bh = th + 26;
+          ctx.fillStyle = "#1F2937";
+          ctx.fillRect(bx, by, bw, bh);
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillText(text, cx, cy + 1);
+        } else if (st === "highlight") {
+          ctx.fillStyle = tSoft;
+          ctx.beginPath(); ctx.roundRect(cx - tw / 2 - 18, cy + 1, tw + 36, th * 0.56, 6); ctx.fill();
+          ctx.fillStyle = tMain;
+          ctx.fillText(text, cx, cy + 1);
+        } else if (st === "watermark") {
+          if (numText) {
+            ctx.fillStyle = tSoft;
+            ctx.font = `900 ${Math.round(fontPx * 2.4)}px Pretendard, Malgun Gothic, sans-serif`;
+            ctx.fillText(numText, cx, cy - 8);
+            ctx.font = `800 ${fontPx}px Pretendard, Malgun Gothic, sans-serif`;
+          }
+          ctx.fillStyle = tMain;
+          ctx.fillText(text, cx, cy + 6);
+        } else if (st === "chamfer") {
+          const w2 = tw / 2 + 34, h2 = th / 2 + 13, cut = 14;
+          ctx.fillStyle = tMain;
+          ctx.beginPath();
+          ctx.moveTo(cx - w2 + cut, cy - h2); ctx.lineTo(cx + w2, cy - h2);
+          ctx.lineTo(cx + w2, cy + h2 - cut); ctx.lineTo(cx + w2 - cut, cy + h2);
+          ctx.lineTo(cx - w2, cy + h2); ctx.lineTo(cx - w2, cy - h2 + cut);
+          ctx.closePath(); ctx.fill();
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillText(text, cx, cy + 1);
+        } else if (st === "dots") {
+          ctx.fillStyle = tMain;
+          ctx.fillText(text, cx, cy + 1);
+          ctx.beginPath(); ctx.arc(cx - tw / 2 - 22, cy, 6, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(cx + tw / 2 + 22, cy, 6, 0, Math.PI * 2); ctx.fill();
+        } else if (st === "wave") {
+          const x0 = cx - tw / 2 - 42, x1 = cx + tw / 2 + 42, steps = 64;
+          ctx.strokeStyle = tSoft; ctx.lineWidth = 26; ctx.lineCap = "round"; ctx.lineJoin = "round";
+          ctx.beginPath();
+          for (let s = 0; s <= steps; s++) {
+            const t = s / steps;
+            const wx = x0 + (x1 - x0) * t;
+            const wy = cy + 6 + Math.sin(t * 2.2 * Math.PI * 2) * 7;
+            if (s === 0) ctx.moveTo(wx, wy); else ctx.lineTo(wx, wy);
+          }
+          ctx.stroke();
+          ctx.fillStyle = tMain;
+          ctx.fillText(text, cx, cy + 1);
+        } else {
+          ctx.fillStyle = tMain;
+          ctx.fillText(text, cx, cy + 1);
+        }
+        ctx.restore();
+      }
+
       if (midMode === "checkpoint") {
         const sy0 = y;
         ctx.fillStyle = tSoft; ctx.fillRect(0, y, W, cpSecH);
-        ctx.fillStyle = tMain; ctx.font = "800 24px Pretendard, Malgun Gothic, sans-serif"; ctx.textAlign = "center";
-        ctx.fillText("CHECK POINT", W/2, y + 84);
+        drawSectionLabel("CHECK POINT", W/2, y + 74, 30, "");
         let qy = y + 144;
         ctx.fillStyle = "#111214"; ctx.font = "800 44px Pretendard, Malgun Gothic, sans-serif";
         qLines.forEach(ql => { ctx.fillText(ql, W/2, qy); qy += 56; });
@@ -2252,8 +2952,7 @@ ${globalSpec ? `판매자 공통 요청: "${globalSpec}"` : ""}
       } else if (midMode === "ba") {
         const sy0 = y;
         ctx.fillStyle = tSoft; ctx.fillRect(0, y, W, cpSecH);
-        ctx.fillStyle = tMain; ctx.font = "800 24px Pretendard, Malgun Gothic, sans-serif"; ctx.textAlign = "center";
-        ctx.fillText("BEFORE & AFTER", W/2, y + 80);
+        drawSectionLabel("BEFORE & AFTER", W/2, y + 72, 30, "");
         let qy = y + 140;
         ctx.fillStyle = "#111214"; ctx.font = "800 44px Pretendard, Malgun Gothic, sans-serif";
         qLines.forEach(ql => { ctx.fillText(ql, W/2, qy); qy += 56; });
@@ -2278,12 +2977,11 @@ ${globalSpec ? `판매자 공통 요청: "${globalSpec}"` : ""}
 
       for (let i = 1; i <= getPointCount(); i++) {
         const py0 = y;
-        ctx.fillStyle = tMain; ctx.font = "800 26px Pretendard, Malgun Gothic, sans-serif"; ctx.textAlign = "center";
-        ctx.fillText(`POINT. ${pad2(i)}`, W/2, y + 84);
-        ctx.fillStyle = "#111214"; ctx.font = "800 54px Pretendard, Malgun Gothic, sans-serif";
-        ctx.fillText(getVal(`p${i}Title`), W/2, y + 154);
+        drawSectionLabel(`POINT. ${pad2(i)}`, W/2, y + 76, 36, pad2(i));
+        ctx.fillStyle = "#111214"; ctx.font = "800 54px Pretendard, Malgun Gothic, sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(getVal(`p${i}Title`), W/2, y + 158);
         ctx.fillStyle = "#4B5563"; ctx.font = "400 26px Pretendard, Malgun Gothic, sans-serif";
-        getVal(`p${i}Desc`).split("\n").slice(0, 2).forEach((ln, idx) => ctx.fillText(ln, W/2, y + 206 + idx * 38));
+        getVal(`p${i}Desc`).split("\n").slice(0, 2).forEach((ln, idx) => ctx.fillText(ln, W/2, y + 214 + idx * 38));
         y += 280;
         drawCover(`p${i}`, 0, y, W, pHeights[i-1]); y += pHeights[i-1];
         slices.push({ y0: py0, y1: y });
@@ -2291,8 +2989,7 @@ ${globalSpec ? `판매자 공통 요청: "${globalSpec}"` : ""}
 
       if (dl !== "none") {
         const dy0 = y;
-        ctx.fillStyle = tMain; ctx.font = "800 30px Pretendard, Malgun Gothic, sans-serif"; ctx.textAlign = "center";
-        ctx.fillText("DETAIL", W/2, y + 92); y += 162;
+        drawSectionLabel("DETAIL", W/2, y + 82, 38, ""); y += 166;
         if (dl === "1+2") {
           drawCover("d1", dPad, y, d1W, dBigH.d1, 24); y += dBigH.d1 + dGap;
           drawCover("d2", dPad, y, dHalfW, dRowH, 24);
@@ -2312,8 +3009,7 @@ ${globalSpec ? `판매자 공통 요청: "${globalSpec}"` : ""}
       }
 
       const sy0 = y;
-      ctx.fillStyle = tMain; ctx.font = "800 30px Pretendard, Malgun Gothic, sans-serif"; ctx.textAlign = "center";
-      ctx.fillText("SIZE", W/2, y + 92); y += 126;
+      drawSectionLabel("SIZE", W/2, y + 82, 38, ""); y += 130;
       drawCover("size", (W - sizeW)/2, y, sizeW, sizeH); y += sizeH + 34;
       ctx.fillStyle = "#6B7280"; ctx.font = "400 20px Pretendard, Malgun Gothic, sans-serif";
       ctx.fillText(getVal("edSizeNote"), W/2, y); y += 64;
@@ -2368,11 +3064,14 @@ ${globalSpec ? `판매자 공통 요청: "${globalSpec}"` : ""}
           detailLayout: detailLayoutEl.value,
           midMode: edMidMode.value,
           sizeUnit: document.getElementById("size-unit").value,
-          themeColor
+          themeColor,
+          labelStyle: getLabelStyle()
         },
         fields,
         srcImages: srcImages.map(s => s ? { mimeType: s.mimeType, base64: s.base64, dataUrl: s.dataUrl } : null),
-        slotImages: slots
+        slotImages: slots,
+        slotFilters: { ...slotFilters },
+        slotFilterLayers: JSON.parse(JSON.stringify(slotFilterLayers))
       };
     }
 
@@ -2401,6 +3100,7 @@ ${globalSpec ? `판매자 공통 요청: "${globalSpec}"` : ""}
         localStorage.setItem(KEY_STORE + "sizeUnit", st.sizeUnit);
       }
       if (st.themeColor) applyThemeColor(st.themeColor);
+      if (st.labelStyle) applyLabelStyle(st.labelStyle);
 
       const inp = data.inputs || {};
       inName.value = inp.inName || ""; localStorage.setItem(KEY_STORE + "inName", inName.value);
@@ -2440,6 +3140,47 @@ ${globalSpec ? `판매자 공통 요청: "${globalSpec}"` : ""}
       }
 
       Object.keys(slotImages).forEach(k => delete slotImages[k]);
+      Object.keys(slotFilters).forEach(k => { clearAllSlotLayers(k); syncFilterUI(k); });
+      Object.keys(slotFilterLayers).forEach(k => { clearAllSlotLayers(k); syncFilterUI(k); });
+      if (data.slotFilterLayers && typeof data.slotFilterLayers === "object") {
+        Object.keys(data.slotFilterLayers).forEach(k => {
+          const lm = data.slotFilterLayers[k];
+          if (lm && typeof lm === "object") {
+            Object.keys(lm).forEach(m => {
+              const f = lm[m];
+              if (f && typeof f === "object") {
+                setSlotLayer(k, m, {
+                  b: Number.isFinite(Number(f.b)) ? Number(f.b) : 0,
+                  c: Number.isFinite(Number(f.c)) ? Number(f.c) : 0,
+                  s: Number.isFinite(Number(f.s)) ? Number(f.s) : 0,
+                  t: Number.isFinite(Number(f.t)) ? Number(f.t) : 0,
+                  sh: Number.isFinite(Number(f.sh)) ? Number(f.sh) : 0,
+                  gl: Number.isFinite(Number(f.gl)) ? Number(f.gl) : 0,
+                  wb: Number.isFinite(Number(f.wb)) ? Number(f.wb) : 0
+                });
+              }
+            });
+            syncFilterUI(k);
+          }
+        });
+      } else if (data.slotFilters && typeof data.slotFilters === "object") {
+        Object.keys(data.slotFilters).forEach(k => {
+          const f = data.slotFilters[k];
+          if (f && typeof f === "object") {
+            const norm = {
+              b: Number.isFinite(Number(f.b)) ? Number(f.b) : 0,
+              c: Number.isFinite(Number(f.c)) ? Number(f.c) : 0,
+              s: Number.isFinite(Number(f.s)) ? Number(f.s) : 0,
+              t: Number.isFinite(Number(f.t)) ? Number(f.t) : 0,
+              sh: Number.isFinite(Number(f.sh)) ? Number(f.sh) : 0,
+              gl: Number.isFinite(Number(f.gl)) ? Number(f.gl) : 0,
+              wb: Number.isFinite(Number(f.wb)) ? Number(f.wb) : 0
+            };
+            if (!isFilterDefault(norm)) slotFilters[k] = norm;
+            syncFilterUI(k);
+          }
+        });
+      }
       Object.keys(slotHistory).forEach(k => { delete slotHistory[k]; syncHistoryButtons(k); });
       document.querySelectorAll(".img-thumb").forEach(im => { im.removeAttribute("src"); });
       const slots = data.slotImages || {};
