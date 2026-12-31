@@ -155,6 +155,8 @@
     .pv-img-wrap > .pv-img { width: 100%; display: block; transform-origin: center center; user-select: none; -webkit-user-drag: none; }
     .pv-img-wrap.crop-ready { cursor: default; }
     .pv-img-wrap.crop-active { cursor: grab; touch-action: none; outline: 2.5px solid #2563EB; outline-offset: -2.5px; }
+    .pv-img-wrap.crop-active::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 0; border-left: 1.5px dashed rgba(37,99,235,.68); pointer-events: none; z-index: 5; }
+    .pv-img-wrap.crop-active::after { content: ""; position: absolute; top: 50%; left: 0; right: 0; height: 0; border-top: 1.5px dashed rgba(37,99,235,.68); pointer-events: none; z-index: 5; }
     .pv-img-wrap.crop-active.cropping { cursor: grabbing; }
     .pv-img-crop-btn { position: absolute; right: 10px; bottom: 44px; z-index: 6; display: none; align-items: center; gap: 4px; padding: 5px 10px; border: none; border-radius: 999px; background: rgba(15,23,42,.72); color: #fff; font-size: 11px; font-weight: 700; cursor: pointer; backdrop-filter: blur(4px); }
     .pv-img-crop-btn:hover { background: rgba(15,23,42,.92); }
@@ -235,7 +237,8 @@
     .pv-detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
     .pv-detail-grid .pv-img { min-height: 0; aspect-ratio: 1 / 1; border-radius: 14px; }
     .pv-size { padding: 38px 16px 0; text-align: center; background: #FFFFFF; }
-    .pv-size .pv-img { width: 55%; min-height: 150px; margin: 0 auto; border-radius: 10px; }
+    .pv-size .pv-img-wrap { width: 58%; margin: 0 auto; border-radius: 10px; }
+    .pv-size .pv-img { width: 100%; aspect-ratio: 1 / 1; height: auto; margin: 0 auto; border-radius: 10px; }
     .pv-size-note { font-size: 11px; color: #6B7280; margin: 10px 0 0; }
     .pv-info { padding: 38px 16px 28px; }
     .pv-info-title { font-size: 14px; font-weight: 800; margin: 0 0 10px; text-align: left; }
@@ -593,6 +596,12 @@
           <div class="img-pick-row" data-drow="8" style="display:none;"><img id="thumb-d8" class="img-thumb" alt=""><button class="btn-small regen-btn" type="button" data-regen="d8">디테일 8 AI 다시 뽑기</button><button class="btn-small slot-undo-btn" type="button" data-undo="d8" disabled style="opacity:0.45;">↩️ 되돌리기</button><button class="btn-small slot-redo-btn" type="button" data-redo="d8" disabled style="opacity:0.45;">↪️ 앞으로가기</button><label class="file-label">직접 넣기<input type="file" accept="image/*" data-slot="d8"></label></div>
           <hr style="border:none;border-top:1px solid var(--line);margin:14px 0;">
           <div style="margin:14px 0 10px;padding:8px 12px;background:#eff6ff;border:1.5px solid #93c5fd;border-radius:10px;font-size:13px;font-weight:800;color:#1e3a8a;display:flex;align-items:center;gap:6px;">📐 SIZE (사이즈 이미지 · 단위 · 치수)</div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;padding:8px 12px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;">
+            <label for="size-box-px" style="margin:0;font-size:12px;font-weight:700;color:#334155;white-space:nowrap;">SIZE 박스 크기</label>
+            <input id="size-box-px" type="range" min="300" max="760" step="10" value="500" style="flex:1;min-width:120px;">
+            <span id="size-box-px-val" style="font-size:12px;font-weight:800;color:#1e3a8a;min-width:74px;text-align:right;">500 × 500</span>
+            <button id="size-box-reset" type="button" class="btn-small" style="padding:3px 8px;font-size:11px;">기본(500)</button>
+          </div>
           <div class="row2">
             <div class="field">
               <label for="size-unit">SIZE 단위</label>
@@ -3072,6 +3081,11 @@ ${globalSpec ? `판매자 공통 요청: "${globalSpec}"` : ""}
       const szPvImg = document.getElementById("pv-size-img");
       if (slotImages.size) szPvImg.src = slotImages.size.src;
       szPvImg.style.filter = getSlotFilterCss("size");
+      const szBoxPx = getSizeBoxPx();
+      const szPct = `${Math.round((szBoxPx / 860) * 1000) / 10}%`;
+      const szWrap = szPvImg.closest(".pv-img-wrap");
+      if (szWrap) szWrap.style.width = szPct;
+      else szPvImg.style.width = szPct;
       document.getElementById("pv-size-note").textContent = getVal("edSizeNote");
 
       const rows = [["상품명", getVal("infoName")], ["구성", getVal("infoComp")], ["사이즈", getVal("infoSize")], ["재질", getVal("infoMat")], ["제조국", getVal("infoOrig")]];
@@ -3290,6 +3304,29 @@ ${globalSpec ? `판매자 공통 요청: "${globalSpec}"` : ""}
         setTimeout(syncRefThumbXButtons, 450);
       }
     });
+
+    function getSizeBoxPx() {
+      const el = document.getElementById("size-box-px");
+      const n = Number(el?.value || localStorage.getItem(KEY_STORE + "sizeBoxPx") || 500);
+      return Number.isFinite(n) ? Math.max(300, Math.min(760, Math.round(n))) : 500;
+    }
+    (function setupSizeBoxControl() {
+      const sl = document.getElementById("size-box-px");
+      const valEl = document.getElementById("size-box-px-val");
+      const rst = document.getElementById("size-box-reset");
+      if (!sl) return;
+      const saved = localStorage.getItem(KEY_STORE + "sizeBoxPx");
+      if (saved) sl.value = String(Math.max(300, Math.min(760, Number(saved) || 500)));
+      const sync = () => {
+        const v = getSizeBoxPx();
+        if (valEl) valEl.textContent = `${v} × ${v}`;
+        localStorage.setItem(KEY_STORE + "sizeBoxPx", String(v));
+        renderPreview();
+      };
+      sl.addEventListener("input", sync);
+      if (rst) rst.addEventListener("click", () => { sl.value = "500"; sync(); });
+      if (valEl) valEl.textContent = `${getSizeBoxPx()} × ${getSizeBoxPx()}`;
+    })();
 
     function attachPreviewSaveButtons() {
       const fixedMap = { "pv-hero-img": "hero", "pv-before-img": "before", "pv-after-img": "after", "pv-size-img": "size" };
@@ -3634,7 +3671,7 @@ ${globalSpec ? `판매자 공통 요청: "${globalSpec}"` : ""}
       const dPad = 24;
       const dGap = 16;
       const d1W = W - dPad * 2;
-      const dHalfW = (d1W - dGap) / 2, dRowH = (d1W - dGap) / 2, sizeW = 420;
+      const dHalfW = (d1W - dGap) / 2, dRowH = (d1W - dGap) / 2, sizeW = getSizeBoxPx();
       const dl = detailLayoutEl.value;
       const dSlots = getDetailSlots();
       let detailSecH = dl === "none" ? 0 : 162;
@@ -3666,13 +3703,13 @@ ${globalSpec ? `판매자 공통 요청: "${globalSpec}"` : ""}
           detailSecH += dBigH[k] + (idx > 0 ? dGap : 0);
         });
       }
-      const sizeH = calcImgH("size", sizeW, 340);
+      const sizeH = sizeW;
       const cpSecH = midMode === "checkpoint"
         ? (240 + qLines.length * 56 + checkLines.length * 102)
         : (midMode === "ba" ? (220 + qLines.length * 56 + 540) : 0);
       const heroGap = midMode !== "none" ? 48 : 0;
 
-      let totalH = 290 + heroH + heroGap + cpSecH + pHeights.reduce((a, b) => a + 280 + b, 0) + detailSecH + (180 + sizeH) + 460;
+      let totalH = 290 + heroH + heroGap + cpSecH + pHeights.reduce((a, b) => a + 280 + b, 0) + detailSecH + (216 + sizeH) + 460;
       const canvas = document.createElement("canvas");
       canvas.width = W; canvas.height = totalH;
       const ctx = canvas.getContext("2d");
@@ -3990,7 +4027,7 @@ ${globalSpec ? `판매자 공통 요청: "${globalSpec}"` : ""}
       }
 
       const sy0 = y;
-      drawSectionLabel("SIZE", W/2, y + 82, 38, ""); y += 130;
+      drawSectionLabel("SIZE", W/2, y + 82, 38, ""); y += 166;
       drawCover("size", (W - sizeW)/2, y, sizeW, sizeH); y += sizeH + 34;
       ctx.fillStyle = "#6B7280"; ctx.font = "400 20px Pretendard, Malgun Gothic, sans-serif";
       ctx.fillText(getVal("edSizeNote"), W/2, y); y += 64;
