@@ -238,10 +238,10 @@
     .pv-size .pv-img { width: 55%; min-height: 150px; margin: 0 auto; border-radius: 10px; }
     .pv-size-note { font-size: 11px; color: #6B7280; margin: 10px 0 0; }
     .pv-info { padding: 38px 16px 28px; }
-    .pv-info-title { font-size: 14px; font-weight: 800; margin: 0 0 10px; text-align: center; }
+    .pv-info-title { font-size: 14px; font-weight: 800; margin: 0 0 10px; text-align: left; }
     .pv-info-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    .pv-info-table td { padding: 9px 10px; border: 1px solid #E0E4E9; text-align: center; }
-    .pv-info-table td:first-child { width: 30%; background: #F1F3F6; font-weight: 700; color: #374151; }
+    .pv-info-table td { padding: 9px 10px; border: 1px solid #E0E4E9; text-align: left; }
+    .pv-info-table td:first-child { width: 30%; background: #F1F3F6; font-weight: 700; color: #374151; text-align: center; }
     .filter-box { margin-top: 8px; border: 1px solid #FECACA; border-radius: 10px; background: #FEF2F2; padding: 6px 10px; }
     .filter-box summary { cursor: pointer; font-size: 12px; font-weight: 700; color: #B91C1C; list-style: none; display: flex; align-items: center; justify-content: space-between; user-select: none; }
     .filter-box summary::-webkit-details-marker { display: none; }
@@ -3995,15 +3995,17 @@ ${globalSpec ? `판매자 공통 요청: "${globalSpec}"` : ""}
       ctx.fillText(getVal("edSizeNote"), W/2, y); y += 64;
       const sizeOnlyEnd = y;
 
-      ctx.fillStyle = "#111214"; ctx.font = "800 28px Pretendard, Malgun Gothic, sans-serif"; ctx.textAlign = "center";
-      ctx.fillText("상품정보 제공고시", W / 2, y + 34); y += 60;
+      ctx.fillStyle = "#111214"; ctx.font = "800 28px Pretendard, Malgun Gothic, sans-serif"; ctx.textAlign = "left";
+      ctx.fillText("상품정보 제공고시", 30, y + 34); y += 60;
       [["상품명", getVal("infoName")], ["구성", getVal("infoComp")], ["사이즈", getVal("infoSize")], ["재질", getVal("infoMat")], ["제조국", getVal("infoOrig")]].forEach(([k, v], idx) => {
         const ry = y + idx * 68;
         ctx.fillStyle = "#F1F3F6"; ctx.fillRect(30, ry, 200, 68);
         ctx.fillStyle = "#FFFFFF"; ctx.fillRect(230, ry, W - 260, 68);
         ctx.strokeStyle = "#E0E4E9"; ctx.lineWidth = 1; ctx.strokeRect(30, ry, W - 60, 68);
+        ctx.textAlign = "center";
         ctx.fillStyle = "#374151"; ctx.font = "700 22px Pretendard, Malgun Gothic, sans-serif"; ctx.fillText(k, 130, ry + 42);
-        ctx.fillStyle = "#111214"; ctx.font = "400 22px Pretendard, Malgun Gothic, sans-serif"; ctx.fillText(v, 230 + (W - 260) / 2, ry + 42);
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#111214"; ctx.font = "400 22px Pretendard, Malgun Gothic, sans-serif"; ctx.fillText(v, 250, ry + 42);
       });
 
       const actualH = y + 5 * 68 + 48;
