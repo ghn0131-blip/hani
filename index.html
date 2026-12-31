@@ -3779,12 +3779,23 @@ ${globalSpec ? `판매자 공통 요청: "${globalSpec}"` : ""}
           ctx.beginPath();
           ctx.roundRect(x, y, w, h, radius);
           ctx.clip();
+        } else {
+          ctx.beginPath();
+          ctx.rect(x, y, w, h);
+          ctx.clip();
         }
         if (!im) {
           ctx.fillStyle = "#F1F5F9";
           ctx.fillRect(x, y, w, h);
           ctx.restore();
           return;
+        }
+        const cr = getSlotCrop(slot);
+        if (cr && (cr.zoom !== 1 || cr.x !== 0 || cr.y !== 0)) {
+          const cx = x + w / 2, cy = y + h / 2;
+          ctx.translate(cx + (cr.x / 100) * w, cy + (cr.y / 100) * h);
+          ctx.scale(cr.zoom, cr.zoom);
+          ctx.translate(-cx, -cy);
         }
         const scale = Math.max(w / im.width, h / im.height);
         const sw = w / scale, sh = h / scale;
