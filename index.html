@@ -3669,7 +3669,7 @@ ${globalSpec ? `판매자 공통 요청: "${globalSpec}"` : ""}
       const sizeH = calcImgH("size", sizeW, 340);
       const cpSecH = midMode === "checkpoint"
         ? (240 + qLines.length * 56 + checkLines.length * 102)
-        : (midMode === "ba" ? (220 + qLines.length * 56 + 480) : 0);
+        : (midMode === "ba" ? (220 + qLines.length * 56 + 540) : 0);
       const heroGap = midMode !== "none" ? 48 : 0;
 
       let totalH = 290 + heroH + heroGap + cpSecH + pHeights.reduce((a, b) => a + 280 + b, 0) + detailSecH + (180 + sizeH) + 460;
@@ -3921,7 +3921,7 @@ ${globalSpec ? `판매자 공통 요청: "${globalSpec}"` : ""}
         ctx.fillStyle = "#111214"; ctx.font = "800 44px Pretendard, Malgun Gothic, sans-serif";
         qLines.forEach(ql => { ctx.fillText(ql, W/2, qy); qy += 56; });
 
-        const cw = (W - 76) / 2, ch = 460;
+        const cw = (W - 76) / 2, ch = 506;
         const bx = [30, 30 + cw + 16];
         ["before", "after"].forEach((k, idx) => {
           const cx = bx[idx], cy = qy + 16;
@@ -3931,9 +3931,10 @@ ${globalSpec ? `판매자 공통 요청: "${globalSpec}"` : ""}
           ctx.beginPath(); ctx.roundRect(cx + cw/2 - 68, cy + 18, 136, 38, 19); ctx.fill();
           ctx.fillStyle = "#FFFFFF"; ctx.font = "800 20px Pretendard, Malgun Gothic, sans-serif"; ctx.textAlign = "center";
           ctx.fillText(k.toUpperCase(), cx + cw/2, cy + 44);
-          drawCover(k, cx + 16, cy + 70, cw - 32, cw - 32, 16);
+          const imgS = cw - 32;
+          drawCover(k, cx + 16, cy + 70, imgS, imgS, 16);
           ctx.fillStyle = "#1E293B"; ctx.font = "700 22px Pretendard, Malgun Gothic, sans-serif";
-          ctx.fillText(getVal(k === "before" ? "edBeforeCap" : "edAfterCap"), cx + cw/2, cy + ch - 26);
+          ctx.fillText(getVal(k === "before" ? "edBeforeCap" : "edAfterCap"), cx + cw/2, cy + 70 + imgS + 44);
         });
         y += cpSecH;
         slices.push({ y0: sy0, y1: y });
