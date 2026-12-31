@@ -1027,7 +1027,8 @@
         infoCard.addEventListener("input", goInfo);
       }
 
-      // 왼쪽 편집 화면 스크롤과 오른쪽 미리보기(#preview-shell)를 부드럽게 1:1 비율 연동 (미리보기 위에 마우스 올리면 일시 정지)
+      // 왼쪽 편집 화면 스크롤 ↔ 오른쪽 미리보기(#preview-shell) 구간별 1:1 정밀 보간 연동!
+      // (설정 박스가 아무리 길어도 인트로·체크·POINT 1~10·DETAIL·SIZE·고시가 정확히 짝 맞춰 따라다님)
       let hoverPreview = false;
       scroller.addEventListener("mouseenter", () => { hoverPreview = true; });
       scroller.addEventListener("mouseleave", () => { hoverPreview = false; });
@@ -1037,13 +1038,65 @@
         if (scrollRaf) return;
         scrollRaf = requestAnimationFrame(() => {
           scrollRaf = 0;
-          const doc = document.documentElement;
-          const leftMax = Math.max(1, doc.scrollHeight - window.innerHeight);
           const rightMax = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
           if (rightMax <= 0) return;
-          const ratio = Math.max(0, Math.min(1, window.scrollY / leftMax));
-          const targetTop = Math.round(ratio * rightMax);
-          if (Math.abs(scroller.scrollTop - targetTop) > 2) {
+          const sy = window.scrollY;
+          const sRect = scroller.getBoundingClientRect();
+          const curST = scroller.scrollTop;
+          const docMax = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+
+          const rawPairs = [];
+          const pushPair = (lEl, rEl) => {
+            if (!lEl || !rEl) return;
+            if (lEl.offsetParent === null || rEl.offsetParent === null) return;
+            const ly = Math.max(0, lEl.getBoundingClientRect().top + sy - 110);
+            const ry = Math.max(0, Math.min(rightMax, rEl.getBoundingClientRect().top - sRect.top + curST - 10));
+            rawPairs.push([ly, ry]);
+          };
+
+          pushPair(document.getElementById("intro-card"), document.querySelector("#preview-shell .pv-hero"));
+          const chk = document.getElementById("pv-check-sec");
+          const ba = document.getElementById("pv-ba-sec");
+          const midTarget = (chk && chk.style.display !== "none" && !chk.classList.contains("hidden")) ? chk : ba;
+          pushPair(document.getElementById("mid-card"), midTarget);
+
+          const pvPts = document.querySelectorAll("#preview-shell .pv-point");
+          document.querySelectorAll("#points-editor .slot-card").forEach(sc => {
+            if (sc.style.display === "none") return;
+            const pnum = Number(sc.dataset.pcard || 0);
+            if (pnum >= 1 && pvPts[pnum - 1]) pushPair(sc, pvPts[pnum - 1]);
+          });
+
+          pushPair(detailCard, document.querySelector("#preview-shell .pv-detail"));
+          const sizeAnchor = document.getElementById("size-unit")?.closest(".row2") || document.getElementById("size-box-px")?.parentElement;
+          pushPair(sizeAnchor, document.querySelector("#preview-shell .pv-size"));
+          pushPair(infoCard, document.querySelector("#preview-shell .pv-info"));
+
+          if (!rawPairs.length) return;
+          rawPairs.sort((a, b) => a[0] - b[0]);
+          // Add exact bottom anchor so reaching page bottom lands cleanly at preview bottom
+          if (docMax > rawPairs[rawPairs.length - 1][0] + 10) {
+            rawPairs.push([docMax, rightMax]);
+          }
+
+          let targetTop = 0;
+          if (sy <= rawPairs[0][0]) {
+            targetTop = 0;
+          } else if (sy >= rawPairs[rawPairs.length - 1][0]) {
+            targetTop = rawPairs[rawPairs.length - 1][1];
+          } else {
+            for (let i = 0; i < rawPairs.length - 1; i++) {
+              const [l0, r0] = rawPairs[i];
+              const [l1, r1] = rawPairs[i + 1];
+              if (sy >= l0 && sy <= l1) {
+                const t = l1 > l0 ? (sy - l0) / (l1 - l0) : 0;
+                targetTop = r0 + t * (r1 - r0);
+                break;
+              }
+            }
+          }
+          targetTop = Math.round(Math.max(0, Math.min(rightMax, targetTop)));
+          if (Math.abs(scroller.scrollTop - targetTop) > 1) {
             scroller.scrollTop = targetTop;
           }
         });
